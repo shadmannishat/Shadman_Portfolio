@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spark Match · IELTS Vocabulary Memory Game | Spark Learning</title>
+<meta name="description" content="A free IELTS vocabulary memory game: match words with their synonyms and collocations. By Spark Learning, learning made simple by Shadman.">
+<meta property="og:title" content="Spark Match · IELTS Vocabulary Memory Game">
+<meta property="og:description" content="Flip the cards, match the synonyms and collocations, build your IELTS word bank.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cpath d='M36 6 16 36h14l-4 22 22-32H34z' fill='%23FFD23F'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#07070a; --panel:#111118; --panel2:#17171f; --line:#26262f;
+    --text:#f4f4f6; --muted:#9a9aa6; --spark:#ffd23f; --spark2:#ff9f1c;
+    --good:#3ddc97; --bad:#ff5d73; --violet:#8b5cf6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100%}
+  body{background:radial-gradient(1200px 600px at 50% -200px,#1b1606 0%,transparent 60%),var(--bg);overflow-x:hidden}
+  button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:18px 16px 40px}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .logo{width:40px;height:40px;border-radius:10px;background:#000;border:1px solid #2a2a2a;display:grid;place-items:center}
+  .brand b{display:block;font-size:17px;letter-spacing:.2px}
+  .brand small{display:block;font-size:11.5px;color:var(--muted)}
+  .top-actions{display:flex;gap:6px}
+  .chip{padding:8px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:13px;display:inline-flex;align-items:center;gap:6px;transition:.2s}
+  .chip:hover{border-color:#3a3a46;background:var(--panel2)}
+  .chip[aria-pressed="false"]{color:var(--muted)}
+
+  .hero{text-align:center;margin:22px 0 14px}
+  .hero h1{font-size:clamp(26px,4.5vw,40px);letter-spacing:-.5px}
+  .hero h1 span{color:var(--spark)}
+  .hero p{color:var(--muted);margin-top:6px;font-size:15px}
+
+  .modes{display:flex;justify-content:center;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
+  .mode{padding:9px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;transition:.2s}
+  .mode[aria-pressed="true"]{background:var(--spark);color:#111;border-color:var(--spark);font-weight:600}
+  .mode-hint{text-align:center;color:var(--muted);font-size:13px;min-height:18px;margin-top:6px}
+
+  .hud{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:8px;margin:16px 0 12px;align-items:stretch}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+  .stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px}
+  .stat b{font-size:20px;font-variant-numeric:tabular-nums}
+  .stat.frozen b{color:#7dd3fc}
+  .tools{display:flex;gap:8px}
+  .tool{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:74px;transition:.2s}
+  .tool:hover:not(:disabled){border-color:var(--spark)}
+  .tool:disabled{opacity:.35;cursor:not-allowed}
+  .tool kbd{font-size:10px;color:var(--muted);font-family:inherit;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-top:2px}
+
+  .board{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;perspective:1000px}
+  .card{position:relative;aspect-ratio:4/3;border-radius:14px;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.7,.2,1);outline:none}
+  .card.up,.card.peek,.card.done{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center}
+  .back{background:linear-gradient(145deg,#15151d,#0d0d12);border:1px solid var(--line)}
+  .back svg{opacity:.22;transition:.3s}
+  .card:hover .back svg,.card.focus .back svg{opacity:.55}
+  .card.focus .back{border-color:var(--spark);box-shadow:0 0 0 2px rgba(255,210,63,.25)}
+  .card.lit .back{border-color:var(--spark);box-shadow:0 0 22px rgba(255,210,63,.55)}
+  .card.lit .back svg{opacity:1}
+  .front{transform:rotateY(180deg);background:#f7f5ee;color:#111;border:1px solid #fff;font-weight:600;font-size:clamp(13px,1.7vw,17px);line-height:1.2;word-break:break-word;hyphens:auto}
+  .front .tag{position:absolute;top:6px;left:8px;font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#8a8577}
+  .card.done .front{background:#14140f;color:var(--spark);border-color:#3d3512}
+  .card.done.power .front{box-shadow:0 0 18px rgba(255,210,63,.35)}
+  .card.done .front .tag{color:#6d6440}
+  .card.wrong .front{background:#ffe3e7;border-color:var(--bad);animation:shake .35s}
+  @keyframes shake{25%{transform:rotateY(180deg) translateX(4px)}75%{transform:rotateY(180deg) translateX(-4px)}}
+  .card.pop{animation:pop .5s}
+  @keyframes pop{50%{transform:rotateY(180deg) scale(1.07)}}
+
+  .learn{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:74px;display:flex;gap:12px;align-items:flex-start}
+  .learn .ico{flex:none;width:34px;height:34px;border-radius:9px;background:#201b08;display:grid;place-items:center;color:var(--spark);font-size:18px}
+  .learn b{color:var(--spark)}
+  .learn p{font-size:14.5px;line-height:1.5}
+  .learn .ex{color:var(--muted);font-style:italic;margin-top:2px}
+  .learn .power-msg{display:inline-block;margin-top:6px;font-size:12.5px;background:#2a2309;color:var(--spark);border-radius:6px;padding:2px 8px;font-style:normal}
+
+  .cta-strip{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(120deg,#1a1505,#121218 60%);border:1px solid #2e2710;border-radius:14px;padding:14px 16px}
+  .cta-strip p{font-size:14px;color:#ddd}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;transition:.2s}
+  .btn.primary{background:var(--spark);color:#111}
+  .btn.primary:hover{background:#ffe07a}
+  .btn.ghost{border:1px solid #3a3a46;color:#eee}
+  .btn.ghost:hover{border-color:var(--spark);color:var(--spark)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+
+  footer{margin-top:26px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7}
+  footer a{color:#ccc}
+
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .overlay.show{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:22px}
+  .modal h2{font-size:22px;margin-bottom:4px}
+  .modal .sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .modal .close{float:right;color:var(--muted);font-size:22px;line-height:1}
+  .res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .res div{background:var(--panel2);border-radius:10px;padding:10px;text-align:center}
+  .res small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+  .res b{font-size:20px}
+  .wordlist{list-style:none;display:grid;gap:6px;margin:6px 0 16px}
+  .wordlist li{background:var(--panel2);border-radius:10px;padding:8px 12px;font-size:14px}
+  .wordlist li b{color:var(--spark)}
+  .wordlist li span{display:block;color:var(--muted);font-size:12.5px;font-style:italic;margin-top:2px}
+  .wordlist .kind{float:right;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-style:normal}
+  .promo{background:#1a1505;border:1px solid #3d3512;border-radius:12px;padding:14px;margin-top:4px}
+  .promo h3{font-size:16px;margin-bottom:4px}
+  .promo p{color:#ccc;font-size:13.5px;margin-bottom:10px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:14px}
+  .muted{color:var(--muted);font-size:13px}
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .stats-grid div{background:var(--panel2);border-radius:10px;padding:10px}
+  .stats-grid small{color:var(--muted);font-size:11.5px;display:block}
+  .stats-grid b{font-size:20px}
+  .help li{margin:6px 0 6px 18px;font-size:14px;line-height:1.5;color:#ddd}
+
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--spark);color:#111;font-weight:700;padding:10px 16px;border-radius:999px;font-size:14px;transition:.3s;z-index:60;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:760px){
+    .board{grid-template-columns:repeat(3,1fr);gap:8px}
+    .card{aspect-ratio:auto;height:68px}
+    .hud{grid-template-columns:repeat(4,1fr)}
+    .tools{grid-column:1/-1}
+    .tool{flex:1;flex-direction:row;gap:6px;padding:9px}
+    .tool kbd{display:none}
+    .stat{padding:6px 8px}
+    .stat b{font-size:17px}
+    .brand small{display:none}
+    .front{font-size:14px;padding:6px}
+    .front .tag{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){.card{transition:none}.card.wrong .front,.card.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="https://ielts-mocks.shadmanielts.workers.dev/" target="_blank" rel="noopener">
+      <span class="logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 64 64"><path d="M44 14c-4-4-10-6-16-5-8 1-13 7-11 14 2 6 9 8 15 10 7 2 12 5 11 11-1 7-9 10-17 8-5-1-8-3-11-6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M38 22 28 36h7l-3 11 11-16h-7z" fill="#FFD23F"/></svg>
+      </span>
+      <span><b>Spark Learning</b><small>Ignite the learner within</small></span>
+    </a>
+    <div class="top-actions">
+      <button class="chip" id="bankBtn" title="Your word bank">📚 <span id="bankCount">0</span></button>
+      <button class="chip" id="statsBtn" title="Stats">📊</button>
+      <button class="chip" id="soundBtn" aria-pressed="true" title="Sound">🔊</button>
+      <button class="chip" id="helpBtn" title="How to play">?</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Spark <span>Match</span></h1>
+    <p>Flip two cards. Match each IELTS word with its partner. Learn it for good.</p>
+  </section>
+
+  <div class="modes" role="group" aria-label="Game mode">
+    <button class="mode" data-mode="syn" aria-pressed="true">Synonyms</button>
+    <button class="mode" data-mode="col" aria-pressed="false">Collocations</button>
+    <button class="mode" data-mode="mix" aria-pressed="false">Mixed</button>
+  </div>
+  <div class="mode-hint" id="modeHint"></div>
+
+  <div class="hud">
+    <div class="stat"><small>Round</small><b id="hRound">1</b></div>
+    <div class="stat" id="timeBox"><small>Time</small><b id="hTime">0:00</b></div>
+    <div class="stat"><small>Moves</small><b id="hMoves">0</b></div>
+    <div class="stat"><small>Pairs</small><b id="hPairs">0/9</b></div>
+    <div class="tools">
+      <button class="tool" id="peekBtn">👁 Peek <kbd>P</kbd></button>
+      <button class="tool" id="shuffleBtn">🔀 Shuffle <kbd>S</kbd></button>
+    </div>
+  </div>
+
+  <div class="board" id="board" role="grid" aria-label="Memory cards"></div>
+
+  <div class="learn" id="learn" aria-live="polite">
+    <div class="ico">⚡</div>
+    <div><p>Match a pair to see how the words are used in a real IELTS-style sentence. Three pairs in every round are <b>spark pairs</b>: they light up hidden cards, freeze the clock or wind it back.</p></div>
+  </div>
+
+  <div class="cta-strip">
+    <p>⚡ Ready for the real exam? Sit full IELTS mock tests with band scores.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://ielts-mocks.shadmanielts.workers.dev/#prices" target="_blank" rel="noopener">Get Mock Tests</a>
+      <a class="btn ghost" href="https://ielts-mocks.shadmanielts.workers.dev/#classes" target="_blank" rel="noopener">Book a Class</a>
+    </div>
+  </div>
+
+  <footer>
+    Spark Match by <a href="https://ielts-mocks.shadmanielts.workers.dev/" target="_blank" rel="noopener">Spark Learning</a> · Learning made simple by <a href="https://shadmannishat.github.io/Shadman_Portfolio/" target="_blank" rel="noopener">Shadman</a><br>
+    Arrow keys to move · Enter to flip · P to peek · S to shuffle
+  </footer>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Word data: [word, partner, example] ---------- */
+const SYN = [
+ ["mitigate","lessen","Planting trees can mitigate the effects of extreme urban heat."],
+ ["substantial","considerable","There was a substantial rise in online shopping after 2020."],
+ ["detrimental","harmful","Too much screen time can be detrimental to children's sleep."],
+ ["beneficial","advantageous","Learning a second language is beneficial for career growth."],
+ ["deteriorate","worsen","Air quality tends to deteriorate as cities grow without planning."],
+ ["enhance","improve","Regular feedback can enhance students' writing skills."],
+ ["crucial","vital","Clean water is crucial for public health."],
+ ["abundant","plentiful","Solar energy is abundant in tropical countries."],
+ ["scarce","rare","Affordable housing is becoming scarce in major cities."],
+ ["diminish","decrease","The importance of handwriting may diminish in the digital age."],
+ ["obsolete","outdated","Many jobs could become obsolete because of automation."],
+ ["prevalent","widespread","Obesity is increasingly prevalent among teenagers."],
+ ["contemporary","modern","Contemporary society relies heavily on technology."],
+ ["advocate","support","Many experts advocate a four-day working week."],
+ ["eliminate","eradicate","Governments aim to eliminate extreme poverty by 2030."],
+ ["fluctuate","vary","The price of oil fluctuated sharply over the period."],
+ ["inevitable","unavoidable","Some job losses are inevitable when industries modernise."],
+ ["comprehensive","thorough","The report offers a comprehensive review of the policy."],
+ ["acquire","obtain","Children acquire languages more easily than adults."],
+ ["demonstrate","show","The graph demonstrates a clear upward trend."],
+ ["anticipate","expect","Analysts anticipate further growth in tourism next year."],
+ ["consequence","outcome","Rising sea levels are a direct consequence of global warming."],
+ ["hazardous","dangerous","Some factories still release hazardous waste into rivers."],
+ ["sufficient","adequate","Many students do not get sufficient sleep before exams."],
+ ["ambiguous","unclear","The instructions were ambiguous, so candidates were confused."],
+ ["controversial","debatable","Animal testing remains a controversial issue."],
+ ["incentive","motivation","Tax breaks give companies an incentive to go green."],
+ ["subsequently","later","Sales fell in 2019 and subsequently recovered in 2021."],
+ ["approximately","roughly","Approximately 40% of respondents preferred public transport."],
+ ["dramatically","sharply","The number of visitors rose dramatically in July."],
+ ["gradually","steadily","Unemployment fell gradually over the decade."],
+ ["commence","begin","Construction will commence early next year."],
+ ["compulsory","mandatory","Should community service be compulsory for teenagers?"],
+ ["notion","idea","The notion that money brings happiness is widely debated."],
+ ["affluent","wealthy","Affluent nations produce more waste per person."],
+ ["frequently","often","Young people frequently use social media to get news."],
+ ["hinder","obstruct","Poor infrastructure can hinder economic development."],
+ ["exacerbate","aggravate","Deforestation may exacerbate the risk of flooding."],
+ ["utilise","use","Schools should utilise technology more effectively."],
+ ["reluctant","unwilling","Some employers are reluctant to hire older workers."],
+ ["alter","modify","Social media has altered the way we communicate."],
+ ["precise","accurate","Scientists need precise data to make reliable forecasts."],
+ ["integral","essential","Exercise is an integral part of a healthy lifestyle."],
+ ["diverse","varied","London has a diverse population."],
+ ["ultimately","eventually","Ultimately, the decision rests with parents."]
+];
+const COL = [
+ ["conduct","research","Scientists conducted research on the effects of social media."],
+ ["pose","a threat","Plastic waste poses a serious threat to marine life."],
+ ["reach","a consensus","World leaders struggled to reach a consensus on emissions."],
+ ["raise","awareness","Campaigns help raise awareness of mental health issues."],
+ ["bridge","the gap","Scholarships can bridge the gap between rich and poor students."],
+ ["heavy","traffic","Heavy traffic is a daily problem in Dhaka."],
+ ["pay","attention","Drivers must pay attention to road signs."],
+ ["take","responsibility","Parents should take responsibility for their children's diet."],
+ ["draw","a conclusion","It is hard to draw a conclusion from such a small sample."],
+ ["strike","a balance","Workers need to strike a balance between work and family."],
+ ["meet","a deadline","Students often stay up late to meet a deadline."],
+ ["address","the issue","Governments must address the issue of youth unemployment."],
+ ["make","progress","The country has made progress in reducing child mortality."],
+ ["gain","experience","Internships allow graduates to gain experience."],
+ ["broaden","horizons","Travelling abroad broadens your horizons."],
+ ["play","a vital role","Teachers play a vital role in shaping society."],
+ ["fulfil","potential","Every child deserves the chance to fulfil their potential."],
+ ["alleviate","poverty","Microloans have helped alleviate poverty in rural areas."],
+ ["combat","crime","More street lighting may help combat crime."],
+ ["curb","emissions","Strict laws are needed to curb carbon emissions."],
+ ["boost","the economy","Tourism can boost the local economy."],
+ ["pursue","a career","Many graduates pursue a career abroad."],
+ ["lead","a sedentary lifestyle","Office workers often lead a sedentary lifestyle."],
+ ["remain","stable","The figure remained stable between 2010 and 2015."],
+ ["the vast","majority","The vast majority of students own a smartphone."],
+ ["a wide","range","The library offers a wide range of resources."],
+ ["key","factor","Cost is a key factor when choosing a university."],
+ ["sharp","decline","There was a sharp decline in birth rates."],
+ ["mutually","beneficial","The trade agreement is mutually beneficial."],
+ ["highly","unlikely","It is highly unlikely that cash will disappear soon."],
+ ["deeply","rooted","These traditions are deeply rooted in local culture."],
+ ["implement","policies","The government implemented policies to reduce smoking."],
+ ["public","transport","Investing in public transport reduces congestion."],
+ ["fossil","fuels","Our reliance on fossil fuels must end."],
+ ["renewable","energy","Renewable energy is becoming cheaper every year."],
+ ["academic","performance","Sleep has a strong effect on academic performance."],
+ ["peer","pressure","Teenagers often smoke because of peer pressure."],
+ ["job","satisfaction","Flexible hours increase job satisfaction."],
+ ["life","expectancy","Life expectancy has risen in most countries."],
+ ["carbon","footprint","Flying less reduces your carbon footprint."],
+ ["voice","concerns","Residents voiced concerns about the new airport."],
+ ["tackle","unemployment","New training schemes aim to tackle youth unemployment."]
+];
+
+const MODES = {
+  syn:{label:"Synonyms",hint:"Match each word with a word of similar meaning: mitigate ↔ lessen."},
+  col:{label:"Collocations",hint:"Match words that naturally go together: conduct ↔ research."},
+  mix:{label:"Mixed",hint:"Synonyms and collocations in one board. Tags show which is which."}
+};
+const PAIRS = 9;
+const POWERS = [
+  {id:"spark", msg:"⚡ Spark! Two hidden cards light up."},
+  {id:"freeze",msg:"❄ Freeze! The clock stops for 10 seconds."},
+  {id:"rewind",msg:"⏪ Rewind! 10 seconds off your time."}
+];
+
+/* ---------- Storage (best effort) ---------- */
+const KEY="sparkmatch.v1";
+let store={bank:{},stats:{rounds:0,best:{},matches:0,misses:0,time:0},sound:true};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)store=Object.assign(store,s);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+
+/* ---------- Sound ---------- */
+let ac;
+function tone(f,d=.09,type="sine",v=.06,delay=0){
+  if(!store.sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
+    o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);
+  }catch(e){}
+}
+const sfx={
+  flip:()=>tone(520,.05,"triangle",.04),
+  match:()=>{tone(660,.1);tone(880,.14,"sine",.06,.08)},
+  miss:()=>tone(180,.12,"sawtooth",.03),
+  power:()=>{[660,880,1100,1320].forEach((f,i)=>tone(f,.12,"triangle",.05,i*.06))},
+  win:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.18,"sine",.07,i*.11))}
+};
+
+/* ---------- State ---------- */
+const $=id=>document.getElementById(id);
+const board=$("board");
+let mode="syn", round=1, queues={syn:[],col:[]};
+let cards=[], open=[], lock=false, moves=0, found=0, misses=0;
+let elapsed=0, running=false, last=0, frozenUntil=0, peeks=1, shuffles=1, focusIdx=0, roundPairs=[];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function take(kind,n){
+  const src=kind==="syn"?SYN:COL, out=[];
+  while(out.length<n){
+    if(!queues[kind].length)queues[kind]=shuffle(src.map((_,i)=>i));
+    const i=queues[kind].pop();
+    if(!out.some(p=>p.i===i))out.push({i,kind,w:src[i]});
+  }
+  return out;
+}
+function pickPairs(){
+  if(mode==="mix"){const a=take("syn",5),b=take("col",4);return shuffle(a.concat(b));}
+  return take(mode,PAIRS);
+}
+
+function newRound(){
+  roundPairs=pickPairs();
+  const powerIdx=shuffle([...Array(PAIRS).keys()]).slice(0,3);
+  const ptypes=shuffle(POWERS.slice());
+  roundPairs.forEach((p,k)=>{p.power=powerIdx.includes(k)?ptypes[powerIdx.indexOf(k)]:null;});
+  cards=[];
+  roundPairs.forEach((p,k)=>{
+    cards.push({pair:k,text:p.w[0],kind:p.kind,side:0});
+    cards.push({pair:k,text:p.w[1],kind:p.kind,side:1});
+  });
+  shuffle(cards);
+  open=[];lock=false;moves=0;found=0;misses=0;elapsed=0;running=false;frozenUntil=0;peeks=1;shuffles=1;focusIdx=0;
+  render();updateHud();
+  $("learn").innerHTML=`<div class="ico">⚡</div><div><p>Round ${round} · ${MODES[mode].label}. Flip any card to start the clock.</p></div>`;
+}
+
+const backSvg=`<svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 6 16 36h14l-4 22 22-32H34z" fill="#FFD23F"/></svg>`;
+function render(){
+  board.innerHTML="";
+  cards.forEach((c,i)=>{
+    const el=document.createElement("button");
+    el.className="card";el.dataset.i=i;el.setAttribute("aria-label","Hidden card "+(i+1));
+    const tag=mode==="mix"?`<span class="tag">${c.kind==="syn"?"synonym":"collocation"}</span>`:"";
+    el.innerHTML=`<div class="face back">${backSvg}</div><div class="face front">${tag}<span>${c.text}</span></div>`;
+    el.addEventListener("click",()=>{focusIdx=i;flip(i)});
+    c.el=el;board.appendChild(el);
+  });
+  setFocus(focusIdx,false);
+}
+function setFocus(i,scroll=true){
+  cards.forEach(c=>c.el.classList.remove("focus"));
+  focusIdx=(i+cards.length)%cards.length;
+  const el=cards[focusIdx].el;el.classList.add("focus");
+  if(scroll&&document.activeElement!==el)el.focus({preventScroll:false});
+}
+
+function flip(i){
+  const c=cards[i];
+  if(lock||c.done||c.up)return;
+  if(!running){running=true;last=performance.now();}
+  c.up=true;c.el.classList.add("up");c.el.classList.remove("lit");
+  c.el.setAttribute("aria-label",c.text);
+  sfx.flip();open.push(c);
+  if(open.length===2){
+    moves++;lock=true;
+    const [a,b]=open;
+    if(a.pair===b.pair)setTimeout(()=>matched(a,b),380);
+    else{misses++;setTimeout(()=>{a.el.classList.add("wrong");b.el.classList.add("wrong");sfx.miss();},380);
+      setTimeout(()=>{[a,b].forEach(x=>{x.up=false;x.el.classList.remove("up","wrong");x.el.setAttribute("aria-label","Hidden card")});open=[];lock=false;},1150);}
+    updateHud();
+  }
+}
+
+function matched(a,b){
+  [a,b].forEach(x=>{x.done=true;x.el.classList.add("done","pop");});
+  const p=roundPairs[a.pair];
+  if(p.power)[a,b].forEach(x=>x.el.classList.add("power"));
+  found++;open=[];lock=false;
+  store.bank[p.kind+":"+p.w[0]]=1;store.stats.matches++;save();
+  const rel=p.kind==="syn"?"≈":"+";
+  let extra="";
+  if(p.power){extra=`<span class="power-msg">${p.power.msg}</span>`;usePower(p.power.id);} else sfx.match();
+  $("learn").innerHTML=`<div class="ico">${p.kind==="syn"?"≈":"🔗"}</div><div><p><b>${p.w[0]}</b> ${rel} <b>${p.w[1]}</b> <span class="muted">· ${p.kind==="syn"?"synonym":"collocation"}</span></p><p class="ex">“${p.w[2]}”</p>${extra}</div>`;
+  updateHud();
+  if(found===PAIRS)setTimeout(endRound,700);
+}
+
+function usePower(id){
+  sfx.power();toast(POWERS.find(x=>x.id===id).msg);
+  if(id==="freeze"){frozenUntil=performance.now()+10000;}
+  if(id==="rewind"){elapsed=Math.max(0,elapsed-10000);}
+  if(id==="spark"){
+    const hidden=cards.filter(c=>!c.done&&!c.up);
+    const pairs=[...new Set(hidden.map(c=>c.pair))];
+    if(!pairs.length)return;
+    const k=pairs[Math.floor(Math.random()*pairs.length)];
+    hidden.filter(c=>c.pair===k).forEach(c=>c.el.classList.add("lit"));
+  }
+}
+
+function peek(){
+  if(peeks<1||lock||found===PAIRS)return;
+  peeks--;lock=true;if(!running){running=true;last=performance.now();}
+  cards.forEach(c=>{if(!c.done&&!c.up)c.el.classList.add("peek")});
+  sfx.flip();
+  setTimeout(()=>{cards.forEach(c=>c.el.classList.remove("peek"));lock=false;},1400);
+  updateHud();
+}
+function doShuffle(){
+  if(shuffles<1||lock||found===PAIRS)return;
+  shuffles--;
+  const idx=cards.map((c,i)=>i).filter(i=>!cards[i].done&&!cards[i].up);
+  const moved=shuffle(idx.map(i=>cards[i]));
+  idx.forEach((i,k)=>{cards[i]=moved[k]});
+  render();
+  cards.forEach(c=>{if(c.done)c.el.classList.add("done");if(c.up)c.el.classList.add("up");if(c.done&&roundPairs[c.pair].power)c.el.classList.add("power")});
+  sfx.power();updateHud();
+}
+
+function fmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function updateHud(){
+  $("hRound").textContent=round;$("hMoves").textContent=moves;$("hPairs").textContent=found+"/"+PAIRS;
+  $("peekBtn").disabled=peeks<1;$("shuffleBtn").disabled=shuffles<1;
+}
+function tick(now){
+  if(running&&found<PAIRS){
+    const dt=now-last;
+    if(now<frozenUntil)$("timeBox").classList.add("frozen");
+    else{$("timeBox").classList.remove("frozen");elapsed+=dt;}
+  }
+  last=now;$("hTime").textContent=fmt(elapsed);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+function endRound(){
+  running=false;sfx.win();
+  const st=store.stats;st.rounds++;st.misses+=misses;st.time+=elapsed;
+  const prev=st.best[mode];const isBest=!prev||elapsed<prev;if(isBest)st.best[mode]=elapsed;save();updateBank();
+  const acc=Math.round(PAIRS/moves*100);
+  const list=roundPairs.map(p=>`<li><span class="kind">${p.kind==="syn"?"synonym":"collocation"}</span><b>${p.w[0]}</b> ${p.kind==="syn"?"≈":"+"} <b>${p.w[1]}</b><span>“${p.w[2]}”</span></li>`).join("");
+  showModal(`
+    <h2>Round ${round} cleared ⚡</h2>
+    <p class="sub">${isBest?"New personal best for "+MODES[mode].label+"!":"Nice work. Review the words, then keep the streak going."}</p>
+    <div class="res"><div><small>Time</small><b>${fmt(elapsed)}</b></div><div><small>Moves</small><b>${moves}</b></div><div><small>Accuracy</small><b>${acc}%</b></div></div>
+    <p class="muted">Words from this round</p>
+    <ul class="wordlist">${list}</ul>
+    <div class="promo">
+      <h3>Put these words to work in a real test</h3>
+      <p>Full IELTS mock tests with Listening, Reading and Writing, timed like the real exam. Or book a one-to-one class with Shadman.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://ielts-mocks.shadmanielts.workers.dev/#prices" target="_blank" rel="noopener">Get Mock Tests</a>
+        <a class="btn ghost" href="https://ielts-mocks.shadmanielts.workers.dev/#classes" target="_blank" rel="noopener">Book a Class</a>
+      </div>
+    </div>
+    <div class="row"><button class="btn ghost" id="shareBtn">📤 Share score</button><button class="btn primary" id="nextBtn">Next round →</button></div>
+  `,false);
+  $("nextBtn").onclick=()=>{hideModal();round++;newRound();};
+  $("shareBtn").onclick=()=>shareScore(acc);
+}
+
+function shareScore(acc){
+  const text=`I cleared Round ${round} of Spark Match (${MODES[mode].label}) in ${fmt(elapsed)} with ${acc}% accuracy ⚡ Can you beat me?`;
+  const url=location.href.split("#")[0];
+  if(navigator.share){navigator.share({title:"Spark Match",text,url}).catch(()=>{});}
+  else{try{navigator.clipboard.writeText(text+" "+url);toast("Copied! Paste it to your friends.");}catch(e){toast(text)}}
+}
+
+/* ---------- Modals ---------- */
+function showModal(html,closable=true){
+  $("modal").innerHTML=(closable?`<button class="close" aria-label="Close" onclick="hideModal()">×</button>`:"")+html;
+  $("overlay").classList.add("show");$("overlay").dataset.closable=closable?"1":"";
+}
+function hideModal(){$("overlay").classList.remove("show")}
+$("overlay").addEventListener("click",e=>{if(e.target.id==="overlay"&&$("overlay").dataset.closable)hideModal()});
+
+function updateBank(){$("bankCount").textContent=Object.keys(store.bank).length}
+$("bankBtn").onclick=()=>{
+  const total=SYN.length+COL.length,keys=Object.keys(store.bank);
+  const items=[...SYN.map(w=>({k:"syn",w})),...COL.map(w=>({k:"col",w}))].filter(x=>store.bank[x.k+":"+x.w[0]]);
+  showModal(`<h2>📚 Your word bank</h2><p class="sub">${keys.length} of ${total} pairs collected. Every pair you match is saved here on this device.</p>
+  ${items.length?`<ul class="wordlist">${items.map(x=>`<li><span class="kind">${x.k==="syn"?"synonym":"collocation"}</span><b>${x.w[0]}</b> ${x.k==="syn"?"≈":"+"} <b>${x.w[1]}</b><span>“${x.w[2]}”</span></li>`).join("")}</ul>`:`<p class="muted">Nothing yet. Match a pair to start your collection.</p>`}`);
+};
+$("statsBtn").onclick=()=>{
+  const s=store.stats,b=s.best;
+  showModal(`<h2>📊 Stats</h2><p class="sub">Saved on this device.</p>
+  <div class="stats-grid">
+    <div><small>Rounds cleared</small><b>${s.rounds}</b></div>
+    <div><small>Pairs matched</small><b>${s.matches}</b></div>
+    <div><small>Best · Synonyms</small><b>${b.syn?fmt(b.syn):"–"}</b></div>
+    <div><small>Best · Collocations</small><b>${b.col?fmt(b.col):"–"}</b></div>
+    <div><small>Best · Mixed</small><b>${b.mix?fmt(b.mix):"–"}</b></div>
+    <div><small>Accuracy</small><b>${s.matches?Math.round(s.matches/(s.matches+s.misses)*100)+"%":"–"}</b></div>
+  </div>
+  <div class="row"><span class="muted">Reset clears stats and your word bank.</span><button class="btn ghost" id="resetBtn">Reset</button></div>`);
+  $("resetBtn").onclick=()=>{if(confirm("Reset all stats and your word bank?")){store.bank={};store.stats={rounds:0,best:{},matches:0,misses:0,time:0};save();updateBank();hideModal();toast("Stats reset");}};
+};
+$("helpBtn").onclick=()=>showModal(`<h2>How to play</h2><p class="sub">Match all 9 pairs as fast as you can.</p>
+<ul class="help">
+<li><b>Synonyms:</b> words with similar meaning (<i>mitigate ↔ lessen</i>).</li>
+<li><b>Collocations:</b> words that naturally go together (<i>conduct ↔ research</i>).</li>
+<li>Every match shows an IELTS-style example sentence. Read it!</li>
+<li>Three <b>spark pairs</b> hide in every round: ⚡ lights up a hidden pair, ❄ freezes the clock, ⏪ takes 10 seconds off.</li>
+<li><b>Peek</b> (P) shows every card for a moment. <b>Shuffle</b> (S) mixes the unmatched cards. One of each per round.</li>
+<li>Keyboard: arrow keys to move, Enter or Space to flip.</li>
+</ul>`);
+function setSound(){$("soundBtn").setAttribute("aria-pressed",store.sound);$("soundBtn").textContent=store.sound?"🔊":"🔇"}
+$("soundBtn").onclick=()=>{store.sound=!store.sound;save();setSound()};
+
+let toastT;
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),2000)}
+
+/* ---------- Modes & keys ---------- */
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{
+  if(b.dataset.mode===mode)return;
+  if(running&&found>0&&found<PAIRS&&!confirm("Switch mode and start a new round?"))return;
+  mode=b.dataset.mode;round=1;
+  document.querySelectorAll(".mode").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("modeHint").textContent=MODES[mode].hint;newRound();
+});
+$("peekBtn").onclick=peek;$("shuffleBtn").onclick=doShuffle;
+
+document.addEventListener("keydown",e=>{
+  if($("overlay").classList.contains("show")){
+    if(e.key==="Escape"&&$("overlay").dataset.closable)hideModal();
+    if(e.key==="Enter"&&$("nextBtn")){e.preventDefault();$("nextBtn").click();}
+    return;
+  }
+  const cols=getComputedStyle(board).gridTemplateColumns.split(" ").length;
+  const k=e.key;
+  if(k==="ArrowRight"){e.preventDefault();setFocus(focusIdx+1)}
+  else if(k==="ArrowLeft"){e.preventDefault();setFocus(focusIdx-1)}
+  else if(k==="ArrowDown"){e.preventDefault();setFocus(focusIdx+cols)}
+  else if(k==="ArrowUp"){e.preventDefault();setFocus(focusIdx-cols)}
+  else if((k==="Enter"||k===" ")&&document.activeElement&&document.activeElement.classList.contains("card")){e.preventDefault();flip(focusIdx)}
+  else if((k==="Enter"||k===" ")&&!document.activeElement.closest("button,a")){e.preventDefault();flip(focusIdx)}
+  else if(k==="p"||k==="P")peek();
+  else if(k==="s"||k==="S")doShuffle();
+});
+board.addEventListener("focusin",e=>{const c=e.target.closest(".card");if(c){focusIdx=+c.dataset.i;cards.forEach(x=>x.el.classList.toggle("focus",x.el===c))}});
+
+$("modeHint").textContent=MODES[mode].hint;
+setSound();updateBank();newRound();
+</script>
+</body>
+</html>
