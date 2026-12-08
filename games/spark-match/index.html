@@ -167,42 +167,84 @@
   html.embed .overlay{align-items:flex-start;padding-top:20px}
   html.embed .modal{max-height:min(88vh,640px)}
   @media (prefers-reduced-motion:reduce){.card{transition:none}.card.wrong .front,.card.pop{animation:none}}
+  /* ---------- one screen, no scrolling: the board takes whatever height is left ---------- */
+  html,body{height:100%}
+  body{overflow:hidden}
+  .app{height:100vh;height:100dvh;max-width:1200px;display:flex;flex-direction:column;gap:8px;padding:10px 16px}
+  .app>*{flex:none}
+  .brand b{font-size:19px}.brand .y{color:var(--spark)}
+  .chip.fs{gap:6px}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+  .bar .modes{margin:0;justify-content:flex-start}
+  .bar .mode{padding:7px 13px;font-size:13.5px}
+  .bar .opts{margin:0}
+  .climb{max-width:none;margin:0;display:flex;align-items:center;gap:12px;padding:7px 12px;font-size:13px}
+  .climb .cl-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.climb .cl-t b{color:var(--spark)}
+  .climb .cbar{flex:1;min-width:60px;height:8px;border-radius:99px;background:#24242d;overflow:hidden}
+  .climb .cbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--spark2),var(--spark));transition:width .5s}
+  .climb .cl-n{white-space:nowrap;color:var(--muted)}
+  .hud{margin:0}.stat{padding:5px 12px}.stat b{font-size:18px}.tool{padding:5px 12px}
+  .app .board{flex:1 1 auto;min-height:0;gap:8px}
+  .app .card{aspect-ratio:auto;height:auto;min-height:0}
+  .learn{margin:0;min-height:0;height:58px;padding:8px 14px;overflow:hidden;align-items:center}
+  .learn p{font-size:13.5px;line-height:1.4}.learn .ex{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .learn .ico{width:30px;height:30px}
+  .more{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;margin:0}
+  .more-t{color:var(--muted);margin-right:2px}.more-t b{color:var(--text)}
+  .more a{text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 11px;transition:.2s;white-space:nowrap}
+  .more a:hover{border-color:var(--spark);color:var(--spark)}
+  @media (max-width:760px){
+    .app{gap:6px;padding:8px 10px}
+    .brand small,.chip.fs span{display:none}
+    .bar .mode{padding:6px 10px;font-size:12.5px}
+    .bar{justify-content:flex-start;gap:6px}
+    .bar .opts{width:auto}.opts label{gap:6px}.opts select{padding:6px 8px;font-size:12.5px}
+    .app header{flex-wrap:nowrap}.top-actions{gap:4px}.logo{width:34px;height:34px}.brand b{font-size:17px}
+    .chip{padding:6px 8px;font-size:12px}
+    .climb{padding:6px 10px;font-size:12px}
+    .learn{height:auto;max-height:56px;align-items:flex-start}.learn p{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.learn .ex{display:none}.learn .ico{width:26px;height:26px;font-size:14px}
+    .more a{padding:4px 9px;font-size:11.5px}
+    .more-t{display:none}
+  }
+  /* very short screens (a phone on its side): let the page scroll instead of squashing the cards */
+  @media (max-height:520px){body{overflow:auto}.app{height:auto}.app .board{grid-auto-rows:56px}}
+  @media (max-width:760px) and (max-height:700px){.more{display:none}}
+  /* if the cards would get too small to read, the page scrolls instead */
+  body.tight{overflow:auto}body.tight .app{height:auto}body.tight .app .board{grid-template-rows:none!important;grid-auto-rows:52px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap app">
   <header>
-    <a class="brand" href="https://ielts-mocks.shadmanielts.workers.dev/" target="_blank" rel="noopener">
+    <a class="brand" href="https://ielts-mocks.shadmanielts.workers.dev/#vocabulary" target="_blank" rel="noopener" title="Vocab Mountain on Spark Learning">
       <span class="logo" aria-hidden="true">
         <svg width="26" height="26" viewBox="0 0 64 64"><path d="M44 14c-4-4-10-6-16-5-8 1-13 7-11 14 2 6 9 8 15 10 7 2 12 5 11 11-1 7-9 10-17 8-5-1-8-3-11-6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M38 22 28 36h7l-3 11 11-16h-7z" fill="#FFD23F"/></svg>
       </span>
-      <span><b>Spark Learning</b><small>Ignite the learner within</small></span>
+      <span><b>Spark <span class="y">Match</span></b><small>Vocab Mountain · Spark Learning</small></span>
     </a>
     <div class="top-actions">
       <button class="chip" id="bankBtn" title="Your word bank">📚 <span id="bankCount">0</span></button>
       <button class="chip" id="statsBtn" title="Stats">📊</button>
       <button class="chip" id="soundBtn" aria-pressed="true" title="Sound">🔊</button>
       <button class="chip" id="helpBtn" title="How to play">?</button>
+      <button class="chip fs" id="fsBtn" title="Full screen (F)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path id="fsIco" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fsTxt">Full screen</span></button>
     </div>
   </header>
 
-  <section class="hero">
-    <h1>Spark <span>Match</span></h1>
-    <p>Climb Vocab Mountain: 30 levels, 600 IELTS words. Match all 20 words of a level to unlock the next.</p>
-  </section>
-
-  <div class="modes" role="group" aria-label="Game mode">
-    <button class="mode" data-mode="syn" aria-pressed="true">Synonyms</button>
-    <button class="mode" data-mode="ant" aria-pressed="false">Opposites</button>
-    <button class="mode" data-mode="bn" aria-pressed="false">Bangla meaning</button>
-    <button class="mode" data-mode="col" aria-pressed="false">Collocations</button>
-    <button class="mode" data-mode="mix" aria-pressed="false">Mixed</button>
+  <div class="bar">
+    <div class="modes" role="group" aria-label="Game mode">
+      <button class="mode" data-mode="syn" aria-pressed="true">Synonyms</button>
+      <button class="mode" data-mode="ant" aria-pressed="false">Opposites</button>
+      <button class="mode" data-mode="bn" aria-pressed="false">Bangla meaning</button>
+      <button class="mode" data-mode="col" aria-pressed="false">Collocations</button>
+      <button class="mode" data-mode="mix" aria-pressed="false">Mixed</button>
+    </div>
+    <div class="opts">
+      <label>Level <select id="setSel" aria-label="Level"></select></label>
+      <label>Difficulty <select id="sizeSel" aria-label="Difficulty"><option value="6">Easy · 6 pairs</option><option value="9" selected>Normal · 9 pairs</option><option value="12">Hard · 12 pairs</option></select></label>
+    </div>
   </div>
-  <div class="opts">
-    <label>Level <select id="setSel" aria-label="Level"></select></label>
-    <label>Difficulty <select id="sizeSel" aria-label="Difficulty"><option value="6">Easy · 6 pairs</option><option value="9" selected>Normal · 9 pairs</option><option value="12">Hard · 12 pairs</option></select></label>
-  </div>
-  <div class="mode-hint" id="modeHint"></div>
+  <div class="mode-hint" id="modeHint" hidden></div>
   <div class="climb" id="climb"></div>
 
   <div class="hud">
@@ -220,24 +262,16 @@
 
   <div class="learn" id="learn" aria-live="polite">
     <div class="ico">⚡</div>
-    <div><p>Match a pair to see how the words are used in a real IELTS-style sentence. Three pairs in every round are <b>spark pairs</b>: they light up hidden cards, freeze the clock or wind it back.</p></div>
+    <div><p>Match a pair to see how the words are used in a real IELTS-style sentence.</p></div>
   </div>
 
-  <section class="more" aria-labelledby="moreH">
-    <h2 id="moreH">Keep climbing with <span>Spark Learning</span></h2>
-    <p class="more-s">The game teaches the words. These take you to test day.</p>
-    <div class="more-g">
-      <a class="more-c" href="https://ielts-mocks.shadmanielts.workers.dev/#vocabulary" target="_blank" rel="noopener"><i>⛰</i><b>Vocab Mountain tests</b><span>Quiz, Fill the gap, Synonym match and the full Word list for all 600 words. Free with 5 or more full mocks.</span><em>Unlock the tests →</em></a>
-      <a class="more-c" href="https://ielts-mocks.shadmanielts.workers.dev/" target="_blank" rel="noopener"><i>🎧</i><b>Two free IELTS mocks</b><span>Listening, Reading and Writing on a real computer-delivered test screen, timed like test day.</span><em>Try Mocks 1 and 2 free →</em></a>
-      <a class="more-c" href="https://ielts-mocks.shadmanielts.workers.dev/#prices" target="_blank" rel="noopener"><i>📝</i><b>Full mocks, marked by a teacher</b><span>66 full mocks. Writing marked by hand and a live one-to-one Speaking test. No AI marking.</span><em>See prices →</em></a>
-      <a class="more-c" href="https://ielts-mocks.shadmanielts.workers.dev/#classes" target="_blank" rel="noopener"><i>👨‍🏫</i><b>One-to-one classes</b><span>Go through your mistakes live with Shadman, on any skill.</span><em>Book a class →</em></a>
-    </div>
-  </section>
-
-  <footer>
-    Spark Match by <a href="https://ielts-mocks.shadmanielts.workers.dev/" target="_blank" rel="noopener">Spark Learning</a> · Learning made simple by <a href="https://shadmannishat.github.io/Shadman_Portfolio/" target="_blank" rel="noopener">Shadman</a><br>
-    Arrow keys to move · Enter to flip · P to peek · S to shuffle
-  </footer>
+  <nav class="more" aria-label="Spark Learning">
+    <span class="more-t">⚡ <b>Spark Learning</b></span>
+    <a href="https://ielts-mocks.shadmanielts.workers.dev/#vocabulary" target="_blank" rel="noopener">⛰ Vocab Mountain tests</a>
+    <a href="https://ielts-mocks.shadmanielts.workers.dev/" target="_blank" rel="noopener">🎧 Try 2 free mocks</a>
+    <a href="https://ielts-mocks.shadmanielts.workers.dev/#prices" target="_blank" rel="noopener">📝 Full mocks, marked by a teacher</a>
+    <a href="https://ielts-mocks.shadmanielts.workers.dev/#classes" target="_blank" rel="noopener">👨‍🏫 One-to-one classes</a>
+  </nav>
 </div>
 
 <div class="overlay" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
@@ -410,7 +444,7 @@ function newRound(){
   render();updateHud();
   const where=mode==="col"?"free play":set?"Level "+set+" · "+SETS[set-1]:"All 600 words";
   climb();
-  $("learn").innerHTML=`<div class="ico">⚡</div><div><p>Round ${round} · ${MODES[mode].label} · ${esc(where)}. Flip any card to start the clock.</p></div>`;
+  $("learn").innerHTML=`<div class="ico">⚡</div><div><p><b>Round ${round} · ${MODES[mode].label}</b> · ${esc(where)}. ${MODES[mode].hint} Flip any card to start the clock.</p></div>`;
 }
 
 const backSvg=`<svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 6 16 36h14l-4 22 22-32H34z" fill="#FFD23F"/></svg>`;
@@ -426,7 +460,16 @@ function render(){
     c.el=el;board.appendChild(el);
   });
   if(cards.length)setFocus(focusIdx,false);
+  fitBoard();
 }
+function fitBoard(){
+  const cols=getComputedStyle(board).gridTemplateColumns.split(" ").length||6;
+  const rows=Math.max(1,Math.ceil(cards.length/cols));
+  document.body.classList.remove("tight");
+  board.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;
+  if(board.clientHeight/rows<40)document.body.classList.add("tight");
+}
+addEventListener("resize",fitBoard);
 function setFocus(i,scroll=true){
   if(!cards.length)return;
   cards.forEach(c=>c.el.classList.remove("focus"));
@@ -609,7 +652,7 @@ $("helpBtn").onclick=()=>showModal(`<h2>How to play</h2><p class="sub">Match all
 <li>Every match shows an IELTS-style example sentence. Words you got wrong are marked <b>tricky</b> at the end of the round.</li>
 <li><b>Spark pairs</b> hide in every round: ⚡ lights up a hidden pair, ❄ freezes the clock, ⏪ takes 10 seconds off.</li>
 <li><b>Peek</b> (P) shows every card for a moment. <b>Shuffle</b> (S) mixes the unmatched cards. One of each per round.</li>
-<li>Keyboard: arrow keys to move, Enter or Space to flip.</li>
+<li>Keyboard: arrow keys to move, Enter or Space to flip, P to peek, S to shuffle, F for full screen.</li>
 </ul>`);
 function setSound(){$("soundBtn").setAttribute("aria-pressed",store.sound);$("soundBtn").textContent=store.sound?"🔊":"🔇"}
 $("soundBtn").onclick=()=>{store.sound=!store.sound;save();setSound()};
@@ -634,15 +677,22 @@ function refreshLevels(){
 }
 function climb(){
   const el=$("climb");if(!el||!SETS.length)return;
-  if(mode==="col"){el.innerHTML=`<div class="top"><span>🔗 Collocations are free play and don't count towards your levels.</span></div>`;return;}
-  if(!set){el.innerHTML=`<div class="top"><span>🏔 <b>Summit reached.</b> Free play with all 600 words.</span></div>`;return;}
+  if(mode==="col"){el.innerHTML=`<span class="cl-t">🔗 Collocations are free play and don't count towards your levels.</span>`;return;}
+  if(!set){el.innerHTML=`<span class="cl-t">🏔 <b>Summit reached.</b> Free play with all 600 words.</span>`;return;}
   const d=Math.min(lvDone(set),LEVEL_WORDS),pct=Math.round(d/LEVEL_WORDS*100);
-  el.innerHTML=`<div class="top"><span>⛰ <b>Level ${set} of 30</b> · ${esc(SETS[set-1])}</span><span>${store.cleared>=set?"✓ Cleared":d+" / "+LEVEL_WORDS+" words"}</span></div>
-  <div class="bar"><i style="width:${store.cleared>=set?100:pct}%"></i></div>
-  <div class="peaks" aria-hidden="true">${SETS.map((_,i)=>`<span class="${i<store.cleared?"done":i+1===set?"now":""}" style="height:${30+Math.round(70*Math.sin(Math.PI*(i+1)/31))}%"></span>`).join("")}</div>`;
+  el.innerHTML=`<span class="cl-t">⛰ <b>Level ${set} of 30</b> · ${esc(SETS[set-1])}</span><span class="cbar"><i style="width:${store.cleared>=set?100:pct}%"></i></span><span class="cl-n">${store.cleared>=set?"✓ Cleared":d+" / "+LEVEL_WORDS+" words"}</span>`;
 }
 $("sizeSel").onchange=()=>{PAIRS=+$("sizeSel").value;store.size=PAIRS;save();round=1;newRound();};
 $("peekBtn").onclick=peek;$("shuffleBtn").onclick=doShuffle;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function toggleFs(){
+  if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  else{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)try{const r=f.call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+}
+function fsLabel(){const on=!!fsEl();$("fsTxt").textContent=on?"Exit full screen":"Full screen";$("fsIco").setAttribute("d",on?"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5":"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5");setTimeout(fitBoard,80);}
+if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))$("fsBtn").hidden=true;
+$("fsBtn").onclick=toggleFs;
+document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
 
 document.addEventListener("keydown",e=>{
   if($("overlay").classList.contains("show")){
@@ -661,6 +711,7 @@ document.addEventListener("keydown",e=>{
   else if((k==="Enter"||k===" ")&&!document.activeElement.closest("button,a")){e.preventDefault();flip(focusIdx)}
   else if(k==="p"||k==="P")peek();
   else if(k==="s"||k==="S")doShuffle();
+  else if((k==="f"||k==="F")&&!$("fsBtn").hidden)toggleFs();
 });
 board.addEventListener("focusin",e=>{const c=e.target.closest(".card");if(c){focusIdx=+c.dataset.i;cards.forEach(x=>x.el.classList.toggle("focus",x.el===c))}});
 
