@@ -189,10 +189,12 @@
   .learn{margin:0;min-height:0;height:58px;padding:8px 14px;overflow:hidden;align-items:center}
   .learn p{font-size:13.5px;line-height:1.4}.learn .ex{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .learn .ico{width:30px;height:30px}
-  .more{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;margin:0}
-  .more-t{color:var(--muted);margin-right:2px}.more-t b{color:var(--text)}
-  .more a{text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 11px;transition:.2s;white-space:nowrap}
-  .more a:hover{border-color:var(--spark);color:var(--spark)}
+  .more{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:14.5px;font-weight:600;margin:0}
+  .more a{text-decoration:none;border:1px solid #3d3512;background:linear-gradient(180deg,#1d1809,#121218);color:#f4f4f6;border-radius:999px;padding:8px 16px;transition:.2s;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,210,63,.06),0 4px 14px rgba(0,0,0,.35)}
+  .more a:hover{border-color:var(--spark);color:var(--spark);transform:translateY(-1px)}
+  .more a.free{background:var(--spark);color:#111;border-color:var(--spark);font-weight:800}
+  .more a.free:hover{background:#ffe07a;color:#111}
+  .more a small{font-size:11.5px;font-weight:700;opacity:.7;margin-left:4px}
   @media (max-width:760px){
     .app{gap:6px;padding:8px 10px}
     .brand small,.chip.fs span{display:none}
@@ -203,8 +205,7 @@
     .chip{padding:6px 8px;font-size:12px}
     .climb{padding:6px 10px;font-size:12px}
     .learn{height:auto;max-height:56px;align-items:flex-start}.learn p{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.learn .ex{display:none}.learn .ico{width:26px;height:26px;font-size:14px}
-    .more a{padding:4px 9px;font-size:11.5px}
-    .more-t{display:none}
+    .more{gap:6px;font-size:12.5px}.more a{padding:6px 11px}.more a small{display:none}
   }
   /* very short screens (a phone on its side): let the page scroll instead of squashing the cards */
   @media (max-height:520px){body{overflow:auto}.app{height:auto}.app .board{grid-auto-rows:56px}}
@@ -269,7 +270,7 @@
   </div>
 
   <nav class="more" aria-label="Spark Learning">
-    <span class="more-t">⚡ <b>Spark Learning</b></span>
+    <a class="free" href="https://ielts-mocks.shadmanielts.workers.dev/#vocabulary" target="_blank" rel="noopener">🃏 Free flashcards <small>600 words</small></a>
     <a href="https://ielts-mocks.shadmanielts.workers.dev/#vocabulary" target="_blank" rel="noopener">⛰ Vocab Mountain tests</a>
     <a href="https://ielts-mocks.shadmanielts.workers.dev/" target="_blank" rel="noopener">🎧 Try 2 free mocks</a>
     <a href="https://ielts-mocks.shadmanielts.workers.dev/#prices" target="_blank" rel="noopener">📝 Full mocks, marked by a teacher</a>
@@ -584,6 +585,7 @@ function endRound(){
       <h3>Test yourself on these words</h3>
       <p>On Vocab Mountain, Quiz, Fill the gap and Synonym match check that you can really use the words of Level ${set} in IELTS-style sentences.</p>
       <div class="btns">
+        <a class="btn ghost" href="https://ielts-mocks.shadmanielts.workers.dev/#vocabulary" target="_blank" rel="noopener">🃏 Free flashcards</a>
         <a class="btn primary" href="https://ielts-mocks.shadmanielts.workers.dev/#vocabulary" target="_blank" rel="noopener">Unlock the tests</a>
         <a class="btn ghost" href="https://ielts-mocks.shadmanielts.workers.dev/#prices" target="_blank" rel="noopener">See full mocks</a>
       </div>
@@ -591,7 +593,8 @@ function endRound(){
       <h3>Put these words to work in a real test</h3>
       <p>Full IELTS mocks with Listening, Reading and Writing, timed like the real exam, with your Writing marked by hand. Try Mocks 1 and 2 free.</p>
       <div class="btns">
-        <a class="btn primary" href="https://ielts-mocks.shadmanielts.workers.dev/" target="_blank" rel="noopener">Try a free mock</a>
+        <a class="btn primary" href="https://ielts-mocks.shadmanielts.workers.dev/#vocabulary" target="_blank" rel="noopener">🃏 Free flashcards</a>
+        <a class="btn ghost" href="https://ielts-mocks.shadmanielts.workers.dev/" target="_blank" rel="noopener">Try a free mock</a>
         <a class="btn ghost" href="https://ielts-mocks.shadmanielts.workers.dev/#vocabulary" target="_blank" rel="noopener">Vocab Mountain tests</a>
         <a class="btn ghost" href="https://ielts-mocks.shadmanielts.workers.dev/#classes" target="_blank" rel="noopener">Book a class</a>
       </div>
