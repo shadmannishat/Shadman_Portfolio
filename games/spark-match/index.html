@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Spark Match · IELTS Vocabulary Memory Game | Spark Learning</title>
+<title>Spark Match · Vocab Mountain | Spark Learning</title>
 <meta name="description" content="A free IELTS vocabulary memory game: match words with their synonyms and collocations. By Spark Learning, learning made simple by Shadman.">
 <meta property="og:title" content="Spark Match · IELTS Vocabulary Memory Game">
 <meta property="og:description" content="Flip the cards, match the synonyms and collocations, build your IELTS word bank.">
@@ -39,6 +39,21 @@
   .modes{display:flex;justify-content:center;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
   .mode{padding:9px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:14px;transition:.2s}
   .mode[aria-pressed="true"]{background:var(--spark);color:#111;border-color:var(--spark);font-weight:600}
+  .opts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .opts label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .opts select{font:inherit;font-size:13.5px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;max-width:260px}
+  .climb{margin:12px auto 0;max-width:640px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13.5px}
+  .climb .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .climb .top b{color:var(--spark)}
+  .climb .bar{height:8px;border-radius:99px;background:#24242d;margin-top:8px;overflow:hidden}
+  .climb .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--spark2),var(--spark));transition:width .5s}
+  .climb .peaks{display:flex;gap:3px;margin-top:8px;align-items:flex-end;height:22px}
+  .climb .peaks span{flex:1;border-radius:3px 3px 0 0;background:#2a2a33}
+  .climb .peaks span.done{background:var(--spark)}
+  .climb .peaks span.now{background:var(--spark2);outline:1px solid #fff3}
+  .front.bn{font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;font-size:clamp(13px,1.6vw,16px)}
+  .wordlist li.tricky{border:1px solid #5b2330}
+  .wordlist li.tricky .kind{color:var(--bad)}
   .mode-hint{text-align:center;color:var(--muted);font-size:13px;min-height:18px;margin-top:6px}
 
   .hud{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:8px;margin:16px 0 12px;align-items:stretch}
@@ -133,6 +148,14 @@
     .front{font-size:14px;padding:6px}
     .front .tag{display:none}
   }
+  html.embed body{background:var(--bg);border-radius:16px}
+  html.embed .wrap{padding-top:14px}
+  html.embed .brand,html.embed .cta-strip,html.embed footer{display:none}
+  html.embed header{justify-content:flex-end}
+  html.embed .hero{display:none}
+  .opts label:first-child{display:none}
+  html.embed .overlay{align-items:flex-start;padding-top:20px}
+  html.embed .modal{max-height:min(88vh,640px)}
   @media (prefers-reduced-motion:reduce){.card{transition:none}.card.wrong .front,.card.pop{animation:none}}
 </style>
 </head>
@@ -155,15 +178,22 @@
 
   <section class="hero">
     <h1>Spark <span>Match</span></h1>
-    <p>Flip two cards. Match each IELTS word with its partner. Learn it for good.</p>
+    <p>Climb Vocab Mountain: 30 levels, 600 IELTS words. Match all 20 words of a level to unlock the next.</p>
   </section>
 
   <div class="modes" role="group" aria-label="Game mode">
     <button class="mode" data-mode="syn" aria-pressed="true">Synonyms</button>
+    <button class="mode" data-mode="ant" aria-pressed="false">Opposites</button>
+    <button class="mode" data-mode="bn" aria-pressed="false">Bangla meaning</button>
     <button class="mode" data-mode="col" aria-pressed="false">Collocations</button>
     <button class="mode" data-mode="mix" aria-pressed="false">Mixed</button>
   </div>
+  <div class="opts">
+    <label>Level <select id="setSel" aria-label="Level"></select></label>
+    <label>Board <select id="sizeSel" aria-label="Board size"><option value="6">Easy · 6 pairs</option><option value="9" selected>Normal · 9 pairs</option><option value="12">Hard · 12 pairs</option></select></label>
+  </div>
   <div class="mode-hint" id="modeHint"></div>
+  <div class="climb" id="climb"></div>
 
   <div class="hud">
     <div class="stat"><small>Round</small><b id="hRound">1</b></div>
@@ -201,54 +231,17 @@
 <div class="toast" id="toast"></div>
 
 <script>
-/* ---------- Word data: [word, partner, example] ---------- */
-const SYN = [
- ["mitigate","lessen","Planting trees can mitigate the effects of extreme urban heat."],
- ["substantial","considerable","There was a substantial rise in online shopping after 2020."],
- ["detrimental","harmful","Too much screen time can be detrimental to children's sleep."],
- ["beneficial","advantageous","Learning a second language is beneficial for career growth."],
- ["deteriorate","worsen","Air quality tends to deteriorate as cities grow without planning."],
- ["enhance","improve","Regular feedback can enhance students' writing skills."],
- ["crucial","vital","Clean water is crucial for public health."],
- ["abundant","plentiful","Solar energy is abundant in tropical countries."],
- ["scarce","rare","Affordable housing is becoming scarce in major cities."],
- ["diminish","decrease","The importance of handwriting may diminish in the digital age."],
- ["obsolete","outdated","Many jobs could become obsolete because of automation."],
- ["prevalent","widespread","Obesity is increasingly prevalent among teenagers."],
- ["contemporary","modern","Contemporary society relies heavily on technology."],
- ["advocate","support","Many experts advocate a four-day working week."],
- ["eliminate","eradicate","Governments aim to eliminate extreme poverty by 2030."],
- ["fluctuate","vary","The price of oil fluctuated sharply over the period."],
- ["inevitable","unavoidable","Some job losses are inevitable when industries modernise."],
- ["comprehensive","thorough","The report offers a comprehensive review of the policy."],
- ["acquire","obtain","Children acquire languages more easily than adults."],
- ["demonstrate","show","The graph demonstrates a clear upward trend."],
- ["anticipate","expect","Analysts anticipate further growth in tourism next year."],
- ["consequence","outcome","Rising sea levels are a direct consequence of global warming."],
- ["hazardous","dangerous","Some factories still release hazardous waste into rivers."],
- ["sufficient","adequate","Many students do not get sufficient sleep before exams."],
- ["ambiguous","unclear","The instructions were ambiguous, so candidates were confused."],
- ["controversial","debatable","Animal testing remains a controversial issue."],
- ["incentive","motivation","Tax breaks give companies an incentive to go green."],
- ["subsequently","later","Sales fell in 2019 and subsequently recovered in 2021."],
- ["approximately","roughly","Approximately 40% of respondents preferred public transport."],
- ["dramatically","sharply","The number of visitors rose dramatically in July."],
- ["gradually","steadily","Unemployment fell gradually over the decade."],
- ["commence","begin","Construction will commence early next year."],
- ["compulsory","mandatory","Should community service be compulsory for teenagers?"],
- ["notion","idea","The notion that money brings happiness is widely debated."],
- ["affluent","wealthy","Affluent nations produce more waste per person."],
- ["frequently","often","Young people frequently use social media to get news."],
- ["hinder","obstruct","Poor infrastructure can hinder economic development."],
- ["exacerbate","aggravate","Deforestation may exacerbate the risk of flooding."],
- ["utilise","use","Schools should utilise technology more effectively."],
- ["reluctant","unwilling","Some employers are reluctant to hire older workers."],
- ["alter","modify","Social media has altered the way we communicate."],
- ["precise","accurate","Scientists need precise data to make reliable forecasts."],
- ["integral","essential","Exercise is an integral part of a healthy lifestyle."],
- ["diverse","varied","London has a diverse population."],
- ["ultimately","eventually","Ultimately, the decision rests with parents."]
-];
+/* inside the Spark Learning Vocabulary tab (?embed): no page header or footer, site links open in the same tab, height sent to the page */
+const Q=new URLSearchParams(location.search), EMBED=Q.has("embed");
+if(EMBED){
+  document.documentElement.classList.add("embed");
+  const fit=()=>{try{parent.postMessage({sparkMatchH:Math.ceil(document.querySelector(".wrap").getBoundingClientRect().height)},location.origin)}catch(e){}};
+  addEventListener("DOMContentLoaded",()=>{new ResizeObserver(fit).observe(document.querySelector(".wrap"));fit();});
+  document.addEventListener("click",e=>{const a=e.target.closest('a[href*="ielts-mocks.shadmanielts.workers.dev"]');if(a){e.preventDefault();top.location.href="/"+a.hash;}},true);
+}
+
+/* ---------- Words: the 600-word Spark Learning list (synonyms, opposites, Bangla) + collocations ---------- */
+let WORDS=[], SETS=[];
 const COL = [
  ["conduct","research","Scientists conducted research on the effects of social media."],
  ["pose","a threat","Plastic waste poses a serious threat to marine life."],
@@ -293,13 +286,19 @@ const COL = [
  ["voice","concerns","Residents voiced concerns about the new airport."],
  ["tackle","unemployment","New training schemes aim to tackle youth unemployment."]
 ];
-
-const MODES = {
-  syn:{label:"Synonyms",hint:"Match each word with a word of similar meaning: mitigate ↔ lessen."},
-  col:{label:"Collocations",hint:"Match words that naturally go together: conduct ↔ research."},
-  mix:{label:"Mixed",hint:"Synonyms and collocations in one board. Tags show which is which."}
+const KIND={
+  syn:{tag:"synonym",rel:"≈",ico:"≈"},
+  ant:{tag:"opposite",rel:"⇄",ico:"⇄"},
+  bn:{tag:"Bangla",rel:"=",ico:"অ"},
+  col:{tag:"collocation",rel:"+",ico:"🔗"}
 };
-const PAIRS = 9;
+const MODES = {
+  syn:{label:"Synonyms",hint:"Match each word with a word of similar meaning: analyze ↔ examine."},
+  ant:{label:"Opposites",hint:"Match each word with its opposite: analyze ↔ ignore."},
+  bn:{label:"Bangla meaning",hint:"Match each English word with its Bangla meaning."},
+  col:{label:"Collocations",hint:"Match words that naturally go together: conduct ↔ research."},
+  mix:{label:"Mixed",hint:"Synonyms, opposites, Bangla and collocations in one board. Tags show which is which."}
+};
 const POWERS = [
   {id:"spark", msg:"⚡ Spark! Two hidden cards light up."},
   {id:"freeze",msg:"❄ Freeze! The clock stops for 10 seconds."},
@@ -307,9 +306,13 @@ const POWERS = [
 ];
 
 /* ---------- Storage (best effort) ---------- */
-const KEY="sparkmatch.v1";
-let store={bank:{},stats:{rounds:0,best:{},matches:0,misses:0,time:0},sound:true};
+const KEY="sparkmatch.v2";
+let store={bank:{},stats:{rounds:0,best:{},matches:0,misses:0,time:0},sound:true,size:9,cleared:0,lv:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)store=Object.assign(store,s);}catch(e){}
+store.cleared=Math.max(0,Math.min(30,+store.cleared||0));store.lv=store.lv||{};
+const LEVEL_WORDS=20;
+const lvDone=n=>Object.keys(store.lv[n]||{}).length;
+const unlocked=n=>n===0?store.cleared>=30:n<=store.cleared+1;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
 
 /* ---------- Sound ---------- */
@@ -333,40 +336,68 @@ const sfx={
 
 /* ---------- State ---------- */
 const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const board=$("board");
-let mode="syn", round=1, queues={syn:[],col:[]};
-let cards=[], open=[], lock=false, moves=0, found=0, misses=0;
+let mode="syn", round=1, set=0, PAIRS=[6,9,12].includes(+store.size)?+store.size:9, queues={};
+let cards=[], open=[], lock=false, moves=0, found=0, misses=0, tricky=new Set();
 let elapsed=0, running=false, last=0, frozenUntil=0, peeks=1, shuffles=1, focusIdx=0, roundPairs=[];
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function take(kind,n){
-  const src=kind==="syn"?SYN:COL, out=[];
-  while(out.length<n){
-    if(!queues[kind].length)queues[kind]=shuffle(src.map((_,i)=>i));
-    const i=queues[kind].pop();
-    if(!out.some(p=>p.i===i))out.push({i,kind,w:src[i]});
+
+/* one pair of a kind from a word: [word, partner, example]; synonyms pick one that is not already on the board */
+function pairOf(kind,w,used){
+  if(kind==="bn")return [w.word,w.bn,w.ex];
+  if(kind==="ant")return w.ant?[w.word,w.ant,w.ex]:null;
+  const s=w.syns.find(x=>!used.has(x.toLowerCase()));
+  return s?[w.word,s,w.ex]:null;
+}
+function pool(kind){return kind==="col"?COL.map((w,i)=>({i,w})):WORDS.map((w,i)=>({i,w})).filter(x=>!set||x.w.set===set)}
+/* n pairs of one kind, cycling through the words so they don't repeat until all have been seen; all card texts unique */
+function take(kind,n,used){
+  const src=pool(kind), qk=kind+":"+set, out=[];
+  if(!src.length)return out;
+  if(set&&kind!=="col"){   // level play: words not yet matched in this level first
+    const seen=store.lv[set]||{}, fresh=src.filter(x=>!seen[x.w.word]).map(x=>x.i), old=src.filter(x=>seen[x.w.word]).map(x=>x.i);
+    queues[qk]=shuffle(old).concat(shuffle(fresh));   // popped from the end
+  }
+  let guard=0;
+  while(out.length<n&&guard++<src.length*3){
+    if(!queues[qk]||!queues[qk].length)queues[qk]=shuffle(src.map(x=>x.i));
+    const i=queues[qk].pop(), w=kind==="col"?COL[i]:WORDS[i];
+    const pr=kind==="col"?w:pairOf(kind,w,used);
+    if(!pr||used.has(pr[0].toLowerCase())||used.has(pr[1].toLowerCase()))continue;
+    used.add(pr[0].toLowerCase());used.add(pr[1].toLowerCase());
+    out.push({kind,w:pr,word:kind==="col"?null:w.word});
   }
   return out;
 }
 function pickPairs(){
-  if(mode==="mix"){const a=take("syn",5),b=take("col",4);return shuffle(a.concat(b));}
-  return take(mode,PAIRS);
+  const used=new Set();
+  if(mode==="mix"){
+    const k=["syn","ant","bn","col"], out=[];
+    k.forEach((kind,j)=>out.push(...take(kind,Math.floor(PAIRS/4)+(j<PAIRS%4?1:0),used)));
+    return shuffle(out);
+  }
+  return take(mode,PAIRS,used);
 }
 
 function newRound(){
   roundPairs=pickPairs();
-  const powerIdx=shuffle([...Array(PAIRS).keys()]).slice(0,3);
+  const np=roundPairs.length, nPow=Math.max(2,Math.round(np/3));
+  const powerIdx=shuffle([...Array(np).keys()]).slice(0,nPow);
   const ptypes=shuffle(POWERS.slice());
-  roundPairs.forEach((p,k)=>{p.power=powerIdx.includes(k)?ptypes[powerIdx.indexOf(k)]:null;});
+  roundPairs.forEach((p,k)=>{const j=powerIdx.indexOf(k);p.power=j>=0?ptypes[j%ptypes.length]:null;});
   cards=[];
   roundPairs.forEach((p,k)=>{
     cards.push({pair:k,text:p.w[0],kind:p.kind,side:0});
     cards.push({pair:k,text:p.w[1],kind:p.kind,side:1});
   });
   shuffle(cards);
-  open=[];lock=false;moves=0;found=0;misses=0;elapsed=0;running=false;frozenUntil=0;peeks=1;shuffles=1;focusIdx=0;
+  open=[];lock=false;moves=0;found=0;misses=0;tricky=new Set();elapsed=0;running=false;frozenUntil=0;peeks=1;shuffles=1;focusIdx=0;
   render();updateHud();
-  $("learn").innerHTML=`<div class="ico">⚡</div><div><p>Round ${round} · ${MODES[mode].label}. Flip any card to start the clock.</p></div>`;
+  const where=mode==="col"?"free play":set?"Level "+set+" · "+SETS[set-1]:"All 600 words";
+  climb();
+  $("learn").innerHTML=`<div class="ico">⚡</div><div><p>Round ${round} · ${MODES[mode].label} · ${esc(where)}. Flip any card to start the clock.</p></div>`;
 }
 
 const backSvg=`<svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M36 6 16 36h14l-4 22 22-32H34z" fill="#FFD23F"/></svg>`;
@@ -375,14 +406,16 @@ function render(){
   cards.forEach((c,i)=>{
     const el=document.createElement("button");
     el.className="card";el.dataset.i=i;el.setAttribute("aria-label","Hidden card "+(i+1));
-    const tag=mode==="mix"?`<span class="tag">${c.kind==="syn"?"synonym":"collocation"}</span>`:"";
-    el.innerHTML=`<div class="face back">${backSvg}</div><div class="face front">${tag}<span>${c.text}</span></div>`;
+    const tag=mode==="mix"?`<span class="tag">${KIND[c.kind].tag}</span>`:"";
+    const bn=c.kind==="bn"&&c.side===1?" bn":"";
+    el.innerHTML=`<div class="face back">${backSvg}</div><div class="face front${bn}">${tag}<span>${esc(c.text)}</span></div>`;
     el.addEventListener("click",()=>{focusIdx=i;flip(i)});
     c.el=el;board.appendChild(el);
   });
-  setFocus(focusIdx,false);
+  if(cards.length)setFocus(focusIdx,false);
 }
 function setFocus(i,scroll=true){
+  if(!cards.length)return;
   cards.forEach(c=>c.el.classList.remove("focus"));
   focusIdx=(i+cards.length)%cards.length;
   const el=cards[focusIdx].el;el.classList.add("focus");
@@ -400,24 +433,27 @@ function flip(i){
     moves++;lock=true;
     const [a,b]=open;
     if(a.pair===b.pair)setTimeout(()=>matched(a,b),380);
-    else{misses++;setTimeout(()=>{a.el.classList.add("wrong");b.el.classList.add("wrong");sfx.miss();},380);
+    else{misses++;tricky.add(a.pair);tricky.add(b.pair);store.stats.misses++;
+      setTimeout(()=>{a.el.classList.add("wrong");b.el.classList.add("wrong");sfx.miss();},380);
       setTimeout(()=>{[a,b].forEach(x=>{x.up=false;x.el.classList.remove("up","wrong");x.el.setAttribute("aria-label","Hidden card")});open=[];lock=false;},1150);}
     updateHud();
   }
 }
 
+function pairLine(p){const K=KIND[p.kind];return `<b>${esc(p.w[0])}</b> ${K.rel} <b>${esc(p.w[1])}</b>`}
 function matched(a,b){
   [a,b].forEach(x=>{x.done=true;x.el.classList.add("done","pop");});
   const p=roundPairs[a.pair];
   if(p.power)[a,b].forEach(x=>x.el.classList.add("power"));
   found++;open=[];lock=false;
-  store.bank[p.kind+":"+p.w[0]]=1;store.stats.matches++;save();
-  const rel=p.kind==="syn"?"≈":"+";
+  store.bank[p.kind+":"+p.w[0]]=1;store.stats.matches++;
+  if(set&&p.word){(store.lv[set]=store.lv[set]||{})[p.word]=1;}
+  save();climb();
   let extra="";
   if(p.power){extra=`<span class="power-msg">${p.power.msg}</span>`;usePower(p.power.id);} else sfx.match();
-  $("learn").innerHTML=`<div class="ico">${p.kind==="syn"?"≈":"🔗"}</div><div><p><b>${p.w[0]}</b> ${rel} <b>${p.w[1]}</b> <span class="muted">· ${p.kind==="syn"?"synonym":"collocation"}</span></p><p class="ex">“${p.w[2]}”</p>${extra}</div>`;
+  $("learn").innerHTML=`<div class="ico">${KIND[p.kind].ico}</div><div><p>${pairLine(p)} <span class="muted">· ${KIND[p.kind].tag}</span></p><p class="ex">“${esc(p.w[2])}”</p>${extra}</div>`;
   updateHud();
-  if(found===PAIRS)setTimeout(endRound,700);
+  if(found===roundPairs.length)setTimeout(endRound,700);
 }
 
 function usePower(id){
@@ -434,7 +470,7 @@ function usePower(id){
 }
 
 function peek(){
-  if(peeks<1||lock||found===PAIRS)return;
+  if(peeks<1||lock||found===roundPairs.length)return;
   peeks--;lock=true;if(!running){running=true;last=performance.now();}
   cards.forEach(c=>{if(!c.done&&!c.up)c.el.classList.add("peek")});
   sfx.flip();
@@ -442,7 +478,7 @@ function peek(){
   updateHud();
 }
 function doShuffle(){
-  if(shuffles<1||lock||found===PAIRS)return;
+  if(shuffles<1||lock||found===roundPairs.length)return;
   shuffles--;
   const idx=cards.map((c,i)=>i).filter(i=>!cards[i].done&&!cards[i].up);
   const moved=shuffle(idx.map(i=>cards[i]));
@@ -454,11 +490,11 @@ function doShuffle(){
 
 function fmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function updateHud(){
-  $("hRound").textContent=round;$("hMoves").textContent=moves;$("hPairs").textContent=found+"/"+PAIRS;
+  $("hRound").textContent=round;$("hMoves").textContent=moves;$("hPairs").textContent=found+"/"+roundPairs.length;
   $("peekBtn").disabled=peeks<1;$("shuffleBtn").disabled=shuffles<1;
 }
 function tick(now){
-  if(running&&found<PAIRS){
+  if(running&&found<roundPairs.length){
     const dt=now-last;
     if(now<frozenUntil)$("timeBox").classList.add("frozen");
     else{$("timeBox").classList.remove("frozen");elapsed+=dt;}
@@ -468,35 +504,40 @@ function tick(now){
 }
 requestAnimationFrame(tick);
 
+const bestKey=()=>mode+"·"+PAIRS;
 function endRound(){
   running=false;sfx.win();
-  const st=store.stats;st.rounds++;st.misses+=misses;st.time+=elapsed;
-  const prev=st.best[mode];const isBest=!prev||elapsed<prev;if(isBest)st.best[mode]=elapsed;save();updateBank();
-  const acc=Math.round(PAIRS/moves*100);
-  const list=roundPairs.map(p=>`<li><span class="kind">${p.kind==="syn"?"synonym":"collocation"}</span><b>${p.w[0]}</b> ${p.kind==="syn"?"≈":"+"} <b>${p.w[1]}</b><span>“${p.w[2]}”</span></li>`).join("");
+  const st=store.stats;st.rounds++;st.time+=elapsed;
+  const up=set&&set===store.cleared+1&&lvDone(set)>=LEVEL_WORDS;
+  if(up){store.cleared=set;try{if(EMBED)parent.postMessage({sparkLevel:store.cleared},location.origin)}catch(e){}refreshLevels();}
+  const prev=st.best[bestKey()];const isBest=!prev||elapsed<prev;if(isBest)st.best[bestKey()]=elapsed;save();updateBank();
+  const acc=Math.round(roundPairs.length/moves*100);
+  const order=roundPairs.map((p,k)=>({p,k})).sort((a,b)=>tricky.has(b.k)-tricky.has(a.k));
+  const list=order.map(({p,k})=>`<li class="${tricky.has(k)?"tricky":""}"><span class="kind">${tricky.has(k)?"⚠ tricky · ":""}${KIND[p.kind].tag}</span>${pairLine(p)}<span>“${esc(p.w[2])}”</span></li>`).join("");
   showModal(`
-    <h2>Round ${round} cleared ⚡</h2>
-    <p class="sub">${isBest?"New personal best for "+MODES[mode].label+"!":"Nice work. Review the words, then keep the streak going."}</p>
+    <h2>${up?(set===30?"🏔 You reached the summit!":"⛰ Level "+set+" cleared!"):"Round "+round+" cleared ⚡"}</h2>
+    ${up?`<p class="sub">${set===30?"All 30 levels of Vocab Mountain are done. All 600 words are now open for free play.":"Level "+(set+1)+" is unlocked: "+esc(SETS[set])+"."}</p>`:set&&mode!=="col"?`<p class="sub">Level ${set}: ${Math.min(lvDone(set),LEVEL_WORDS)} of ${LEVEL_WORDS} words matched${store.cleared>=set?" (already cleared)":""}.</p>`:""}
+    <p class="sub">${isBest?"New personal best for "+MODES[mode].label+" ("+PAIRS+" pairs)!":"Nice work. Review the words, then keep the streak going."}</p>
     <div class="res"><div><small>Time</small><b>${fmt(elapsed)}</b></div><div><small>Moves</small><b>${moves}</b></div><div><small>Accuracy</small><b>${acc}%</b></div></div>
-    <p class="muted">Words from this round</p>
+    <p class="muted">${tricky.size?"Words from this round. The tricky ones you missed are at the top.":"Words from this round. No mistakes!"}</p>
     <ul class="wordlist">${list}</ul>
-    <div class="promo">
+    ${EMBED?"":`<div class="promo">
       <h3>Put these words to work in a real test</h3>
       <p>Full IELTS mock tests with Listening, Reading and Writing, timed like the real exam. Or book a one-to-one class with Shadman.</p>
       <div class="btns">
         <a class="btn primary" href="https://ielts-mocks.shadmanielts.workers.dev/#prices" target="_blank" rel="noopener">Get Mock Tests</a>
         <a class="btn ghost" href="https://ielts-mocks.shadmanielts.workers.dev/#classes" target="_blank" rel="noopener">Book a Class</a>
       </div>
-    </div>
-    <div class="row"><button class="btn ghost" id="shareBtn">📤 Share score</button><button class="btn primary" id="nextBtn">Next round →</button></div>
+    </div>`}
+    <div class="row"><button class="btn ghost" id="shareBtn">📤 Share score</button><button class="btn primary" id="nextBtn">${up&&set<30?"Climb to Level "+(set+1)+" →":"Next round →"}</button></div>
   `,false);
-  $("nextBtn").onclick=()=>{hideModal();round++;newRound();};
+  $("nextBtn").onclick=()=>{hideModal();if(up&&set<30){set++;$("setSel").value=String(set);round=1;}else round++;newRound();};
   $("shareBtn").onclick=()=>shareScore(acc);
 }
 
 function shareScore(acc){
-  const text=`I cleared Round ${round} of Spark Match (${MODES[mode].label}) in ${fmt(elapsed)} with ${acc}% accuracy ⚡ Can you beat me?`;
-  const url=location.href.split("#")[0];
+  const text=`I cleared Round ${round} of Spark Match (${MODES[mode].label}, ${PAIRS} pairs) in ${fmt(elapsed)} with ${acc}% accuracy ⚡ Can you beat me?`;
+  const url="https://ielts-mocks.shadmanielts.workers.dev/";
   if(navigator.share){navigator.share({title:"Spark Match",text,url}).catch(()=>{});}
   else{try{navigator.clipboard.writeText(text+" "+url);toast("Copied! Paste it to your friends.");}catch(e){toast(text)}}
 }
@@ -505,37 +546,47 @@ function shareScore(acc){
 function showModal(html,closable=true){
   $("modal").innerHTML=(closable?`<button class="close" aria-label="Close" onclick="hideModal()">×</button>`:"")+html;
   $("overlay").classList.add("show");$("overlay").dataset.closable=closable?"1":"";
+  if(EMBED)try{parent.postMessage({sparkMatchShow:1},location.origin)}catch(e){}
 }
 function hideModal(){$("overlay").classList.remove("show")}
 $("overlay").addEventListener("click",e=>{if(e.target.id==="overlay"&&$("overlay").dataset.closable)hideModal()});
 
+function bankTotal(){return WORDS.length*2+WORDS.filter(w=>w.ant).length+COL.length}
 function updateBank(){$("bankCount").textContent=Object.keys(store.bank).length}
 $("bankBtn").onclick=()=>{
-  const total=SYN.length+COL.length,keys=Object.keys(store.bank);
-  const items=[...SYN.map(w=>({k:"syn",w})),...COL.map(w=>({k:"col",w}))].filter(x=>store.bank[x.k+":"+x.w[0]]);
-  showModal(`<h2>📚 Your word bank</h2><p class="sub">${keys.length} of ${total} pairs collected. Every pair you match is saved here on this device.</p>
-  ${items.length?`<ul class="wordlist">${items.map(x=>`<li><span class="kind">${x.k==="syn"?"synonym":"collocation"}</span><b>${x.w[0]}</b> ${x.k==="syn"?"≈":"+"} <b>${x.w[1]}</b><span>“${x.w[2]}”</span></li>`).join("")}</ul>`:`<p class="muted">Nothing yet. Match a pair to start your collection.</p>`}`);
+  const items=[];
+  WORDS.forEach(w=>{
+    if(store.bank["syn:"+w.word])items.push({kind:"syn",w:[w.word,w.syns.join(", "),w.ex]});
+    if(store.bank["ant:"+w.word])items.push({kind:"ant",w:[w.word,w.ant,w.ex]});
+    if(store.bank["bn:"+w.word])items.push({kind:"bn",w:[w.word,w.bn,w.ex]});
+  });
+  COL.forEach(w=>{if(store.bank["col:"+w[0]])items.push({kind:"col",w})});
+  showModal(`<h2>📚 Your word bank</h2><p class="sub">${Object.keys(store.bank).length} of ${bankTotal()} pairs collected. Every pair you match is saved here on this device.</p>
+  ${items.length?`<ul class="wordlist">${items.map(x=>`<li><span class="kind">${KIND[x.kind].tag}</span>${pairLine(x)}<span>“${esc(x.w[2])}”</span></li>`).join("")}</ul>`:`<p class="muted">Nothing yet. Match a pair to start your collection.</p>`}`);
 };
 $("statsBtn").onclick=()=>{
   const s=store.stats,b=s.best;
+  const bests=Object.keys(MODES).map(m=>`<div><small>Best · ${MODES[m].label} (${PAIRS} pairs)</small><b>${b[m+"·"+PAIRS]?fmt(b[m+"·"+PAIRS]):"–"}</b></div>`).join("");
   showModal(`<h2>📊 Stats</h2><p class="sub">Saved on this device.</p>
   <div class="stats-grid">
     <div><small>Rounds cleared</small><b>${s.rounds}</b></div>
     <div><small>Pairs matched</small><b>${s.matches}</b></div>
-    <div><small>Best · Synonyms</small><b>${b.syn?fmt(b.syn):"–"}</b></div>
-    <div><small>Best · Collocations</small><b>${b.col?fmt(b.col):"–"}</b></div>
-    <div><small>Best · Mixed</small><b>${b.mix?fmt(b.mix):"–"}</b></div>
+    ${bests}
     <div><small>Accuracy</small><b>${s.matches?Math.round(s.matches/(s.matches+s.misses)*100)+"%":"–"}</b></div>
   </div>
   <div class="row"><span class="muted">Reset clears stats and your word bank.</span><button class="btn ghost" id="resetBtn">Reset</button></div>`);
   $("resetBtn").onclick=()=>{if(confirm("Reset all stats and your word bank?")){store.bank={};store.stats={rounds:0,best:{},matches:0,misses:0,time:0};save();updateBank();hideModal();toast("Stats reset");}};
 };
-$("helpBtn").onclick=()=>showModal(`<h2>How to play</h2><p class="sub">Match all 9 pairs as fast as you can.</p>
+$("helpBtn").onclick=()=>showModal(`<h2>How to play</h2><p class="sub">Match all the pairs as fast as you can.</p>
 <ul class="help">
-<li><b>Synonyms:</b> words with similar meaning (<i>mitigate ↔ lessen</i>).</li>
+<li><b>Synonyms:</b> words with similar meaning (<i>analyze ↔ examine</i>).</li>
+<li><b>Opposites:</b> words with the opposite meaning (<i>analyze ↔ ignore</i>).</li>
+<li><b>Bangla meaning:</b> the English word and its Bangla meaning.</li>
 <li><b>Collocations:</b> words that naturally go together (<i>conduct ↔ research</i>).</li>
-<li>Every match shows an IELTS-style example sentence. Read it!</li>
-<li>Three <b>spark pairs</b> hide in every round: ⚡ lights up a hidden pair, ❄ freezes the clock, ⏪ takes 10 seconds off.</li>
+<li><b>Vocab Mountain</b> has 30 levels of 20 words. Match all 20 words of a level (in Synonyms, Opposites, Bangla or Mixed) to unlock the next one. Reach the summit to play with all 600 words.</li>
+<li><b>Board</b> sets 6, 9 or 12 pairs a round. Collocations are free play.</li>
+<li>Every match shows an IELTS-style example sentence. Words you got wrong are marked <b>tricky</b> at the end of the round.</li>
+<li><b>Spark pairs</b> hide in every round: ⚡ lights up a hidden pair, ❄ freezes the clock, ⏪ takes 10 seconds off.</li>
 <li><b>Peek</b> (P) shows every card for a moment. <b>Shuffle</b> (S) mixes the unmatched cards. One of each per round.</li>
 <li>Keyboard: arrow keys to move, Enter or Space to flip.</li>
 </ul>`);
@@ -545,14 +596,31 @@ $("soundBtn").onclick=()=>{store.sound=!store.sound;save();setSound()};
 let toastT;
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),2000)}
 
-/* ---------- Modes & keys ---------- */
+/* ---------- Modes, options & keys ---------- */
+function midRound(){return running&&found>0&&found<roundPairs.length}
 document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{
   if(b.dataset.mode===mode)return;
-  if(running&&found>0&&found<PAIRS&&!confirm("Switch mode and start a new round?"))return;
+  if(midRound()&&!confirm("Switch mode and start a new round?"))return;
   mode=b.dataset.mode;round=1;
   document.querySelectorAll(".mode").forEach(x=>x.setAttribute("aria-pressed",x===b));
   $("modeHint").textContent=MODES[mode].hint;newRound();
 });
+$("setSel").onchange=()=>{const v=+$("setSel").value;if(!unlocked(v)){toast("Clear Level "+(store.cleared+1)+" first");$("setSel").value=String(set);return;}set=v;round=1;newRound();};
+function refreshLevels(){
+  $("setSel").innerHTML=SETS.map((t,i)=>{const n=i+1,ok=unlocked(n);return `<option value="${n}"${ok?"":" disabled"}>${n<=store.cleared?"✓":ok?"⛰":"🔒"} Level ${n} · ${esc(t)}</option>`}).join("")+
+    `<option value="0"${unlocked(0)?"":" disabled"}>${unlocked(0)?"🏔":"🔒"} All 600 words (after the summit)</option>`;
+  $("setSel").value=String(set);
+}
+function climb(){
+  const el=$("climb");if(!el||!SETS.length)return;
+  if(mode==="col"){el.innerHTML=`<div class="top"><span>🔗 Collocations are free play and don't count towards your levels.</span></div>`;return;}
+  if(!set){el.innerHTML=`<div class="top"><span>🏔 <b>Summit reached.</b> Free play with all 600 words.</span></div>`;return;}
+  const d=Math.min(lvDone(set),LEVEL_WORDS),pct=Math.round(d/LEVEL_WORDS*100);
+  el.innerHTML=`<div class="top"><span>⛰ <b>Level ${set} of 30</b> · ${esc(SETS[set-1])}</span><span>${store.cleared>=set?"✓ Cleared":d+" / "+LEVEL_WORDS+" words"}</span></div>
+  <div class="bar"><i style="width:${store.cleared>=set?100:pct}%"></i></div>
+  <div class="peaks" aria-hidden="true">${SETS.map((_,i)=>`<span class="${i<store.cleared?"done":i+1===set?"now":""}" style="height:${30+Math.round(70*Math.sin(Math.PI*(i+1)/31))}%"></span>`).join("")}</div>`;
+}
+$("sizeSel").onchange=()=>{PAIRS=+$("sizeSel").value;store.size=PAIRS;save();round=1;newRound();};
 $("peekBtn").onclick=peek;$("shuffleBtn").onclick=doShuffle;
 
 document.addEventListener("keydown",e=>{
@@ -561,6 +629,7 @@ document.addEventListener("keydown",e=>{
     if(e.key==="Enter"&&$("nextBtn")){e.preventDefault();$("nextBtn").click();}
     return;
   }
+  if(e.target.closest&&e.target.closest("select"))return;
   const cols=getComputedStyle(board).gridTemplateColumns.split(" ").length;
   const k=e.key;
   if(k==="ArrowRight"){e.preventDefault();setFocus(focusIdx+1)}
@@ -575,7 +644,17 @@ document.addEventListener("keydown",e=>{
 board.addEventListener("focusin",e=>{const c=e.target.closest(".card");if(c){focusIdx=+c.dataset.i;cards.forEach(x=>x.el.classList.toggle("focus",x.el===c))}});
 
 $("modeHint").textContent=MODES[mode].hint;
-setSound();updateBank();newRound();
+$("sizeSel").value=String(PAIRS);
+setSound();updateBank();
+$("learn").innerHTML=`<div class="ico">⚡</div><div><p>Loading the 600 words…</p></div>`;
+fetch(location.pathname.indexOf("/app/")===0?"/app/vocab-data.json":"https://ielts-mocks.shadmanielts.workers.dev/app/vocab-data.json").then(r=>r.json()).then(d=>{
+  SETS=d.sets;
+  WORDS=d.items.map(x=>({set:x[0],word:x[1],bn:x[3],syns:String(x[4]||"").split(",").map(t=>t.trim()).filter(Boolean),ant:String(x[5]||"").split(",")[0].trim(),ex:x[6]}));
+  const s0=parseInt(Q.get("set"),10), first=store.cleared>=30?0:store.cleared+1;
+  set=s0>=1&&s0<=SETS.length?s0:first;
+  if(!unlocked(set)){setTimeout(()=>toast("Level "+set+" is locked. Clear Level "+first+" first."),400);set=first;}
+  refreshLevels();updateBank();newRound();
+}).catch(()=>{mode="col";document.querySelectorAll(".mode").forEach(x=>{x.setAttribute("aria-pressed",x.dataset.mode==="col");if(x.dataset.mode!=="col")x.disabled=true});$("modeHint").textContent="Could not load the 600 words, so only Collocations is available. Check your connection and refresh.";newRound();});
 </script>
 </body>
 </html>
