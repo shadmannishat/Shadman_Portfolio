@@ -135,6 +135,38 @@
   .promo h3{font-size:16px;margin-bottom:4px}
   .promo p{color:#ccc;font-size:13.5px;margin-bottom:10px}
   .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:14px}
+  .btn.sm{padding:7px 14px;font-size:13px}
+  /* the score card after a round: two columns, no scrolling */
+  .modal.result{position:relative;max-width:1020px;max-height:94vh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;padding:22px 24px}
+  .modal.result .close{position:absolute;top:12px;right:14px;float:none;width:34px;height:34px;border-radius:50%;background:var(--panel2);color:var(--text);font-size:22px;display:flex;align-items:center;justify-content:center;z-index:2}
+  .modal.result .close:hover{background:#2c2c36}
+  .modal.result h2{padding-right:40px}
+  .modal.result .sub{margin-bottom:6px}
+  .modal.result .res{margin:10px 0}.modal.result .res div{padding:8px}
+  .modal.result .muted{font-size:13px}
+  .modal.result .wordlist{grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 0}
+  .modal.result .wordlist li{padding:6px 10px;font-size:13.5px;min-width:0}
+  .modal.result .wordlist li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  .modal.result .wordlist .kind{font-size:9.5px;margin-left:6px}
+  .modal.result .r-right{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding-top:44px;min-width:0}
+  .modal.result .promo{margin:0}.modal.result .promo .btns{display:grid;grid-template-columns:1fr;gap:8px}
+  .modal.result .promo .btn{text-align:center;justify-content:center}
+  .modal.result .row{margin:0;flex-wrap:nowrap}.modal.result .row .btn{flex:1;justify-content:center;text-align:center}
+  @media (max-width:820px){
+    .modal.result{grid-template-columns:1fr;gap:10px;padding:16px;overflow:auto;scrollbar-width:none}
+    .modal.result::-webkit-scrollbar{display:none}
+    .modal.result .r-right{padding-top:0}
+    .modal.result .wordlist{grid-template-columns:1fr 1fr;gap:5px}
+    .modal.result .wordlist li{padding:6px 8px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .modal.result .wordlist li span{display:none}
+    .modal.result .wordlist li.tricky b:first-child:before{content:"⚠ ";color:var(--bad)}
+    .modal.result .r-left>.muted{display:none}
+    .modal.result .sub{font-size:12.5px;margin-bottom:2px}
+    .modal.result .res{margin:8px 0}.modal.result .res div{padding:6px}.modal.result .res small{font-size:10px}
+    .modal.result .promo{padding:10px}.modal.result .promo p{display:none}.modal.result .promo h3{font-size:14px;margin-bottom:8px}
+    .modal.result .promo .btns{grid-template-columns:1fr 1fr;gap:6px}.modal.result .promo .btn{padding:8px 6px;font-size:12.5px}
+    .modal.result .res b{font-size:17px}.modal.result h2{font-size:19px}
+  }
   .muted{color:var(--muted);font-size:13px}
   .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
   .stats-grid div{background:var(--panel2);border-radius:10px;padding:10px}
@@ -574,13 +606,14 @@ function endRound(){
   const acc=Math.round(roundPairs.length/moves*100);
   const order=roundPairs.map((p,k)=>({p,k})).sort((a,b)=>tricky.has(b.k)-tricky.has(a.k));
   const list=order.map(({p,k})=>`<li class="${tricky.has(k)?"tricky":""}"><span class="kind">${tricky.has(k)?"⚠ tricky · ":""}${KIND[p.kind].tag}</span>${pairLine(p)}<span>“${esc(p.w[2])}”</span></li>`).join("");
-  showModal(`
+  showModal(`<div class="r-left">
     <h2>${up?(set===30?"🏔 You reached the summit!":"⛰ Level "+set+" cleared!"):"Round "+round+" cleared ⚡"}</h2>
     ${up?`<p class="sub">${set===30?"All 30 levels of Vocab Mountain are done. All 600 words are now open for free play.":"Level "+(set+1)+" is unlocked: "+esc(SETS[set])+"."}</p>`:set&&mode!=="col"?`<p class="sub">Level ${set}: ${Math.min(lvDone(set),LEVEL_WORDS)} of ${LEVEL_WORDS} words matched${store.cleared>=set?" (already cleared)":""}.</p>`:""}
-    <p class="sub">${isBest?"New personal best for "+MODES[mode].label+" ("+PAIRS+" pairs)!":"Nice work. Review the words, then keep the streak going."}</p>
+    <p class="sub">${isBest?"🏆 New personal best for "+MODES[mode].label+" ("+PAIRS+" pairs)!":"Nice work. Review the words, then keep the streak going."}</p>
     <div class="res"><div><small>Time</small><b>${fmt(elapsed)}</b></div><div><small>Moves</small><b>${moves}</b></div><div><small>Accuracy</small><b>${acc}%</b></div></div>
     <p class="muted">${tricky.size?"Words from this round. The tricky ones you missed are at the top.":"Words from this round. No mistakes!"}</p>
     <ul class="wordlist">${list}</ul>
+    </div><div class="r-right">
     ${EMBED?"":up?`<div class="promo">
       <h3>Test yourself on these words</h3>
       <p>On Vocab Mountain, Quiz, Fill the gap and Synonym match check that you can really use the words of Level ${set} in IELTS-style sentences.</p>
@@ -600,8 +633,11 @@ function endRound(){
       </div>
     </div>`}
     <div class="row"><button class="btn ghost" id="shareBtn">📤 Share score</button><button class="btn primary" id="nextBtn">${up&&set<30?"Climb to Level "+(set+1)+" →":"Next round →"}</button></div>
-  `,false);
-  $("nextBtn").onclick=()=>{hideModal();if(up&&set<30){set++;$("setSel").value=String(set);round=1;}else round++;newRound();};
+    </div>`,true,"result");
+  const next=()=>{hideModal();if(up&&set<30){set++;$("setSel").value=String(set);round=1;}else round++;newRound();};
+  $("nextBtn").onclick=next;
+  // closed with ×: the finished board stays, and the next round is one click away
+  afterClose=()=>{$("learn").innerHTML=`<div class="ico">⚡</div><div style="flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><p><b>Round ${round} cleared</b> in ${fmt(elapsed)} · ${acc}% accuracy.</p><button class="btn primary sm" id="learnNext">${up&&set<30?"Climb to Level "+(set+1)+" →":"Next round →"}</button></div>`;$("learnNext").onclick=next;};
   $("shareBtn").onclick=()=>shareScore(acc);
 }
 
@@ -613,12 +649,15 @@ function shareScore(acc){
 }
 
 /* ---------- Modals ---------- */
-function showModal(html,closable=true){
+let afterClose=null;
+function showModal(html,closable=true,cls=""){
+  afterClose=null;
+  $("modal").className="modal"+(cls?" "+cls:"");
   $("modal").innerHTML=(closable?`<button class="close" aria-label="Close" onclick="hideModal()">×</button>`:"")+html;
   $("overlay").classList.add("show");$("overlay").dataset.closable=closable?"1":"";
   if(EMBED)try{parent.postMessage({sparkMatchShow:1},location.origin)}catch(e){}
 }
-function hideModal(){$("overlay").classList.remove("show")}
+function hideModal(){$("overlay").classList.remove("show");if(afterClose){const f=afterClose;afterClose=null;f();}}
 $("overlay").addEventListener("click",e=>{if(e.target.id==="overlay"&&$("overlay").dataset.closable)hideModal()});
 
 function bankTotal(){return WORDS.length*2+WORDS.filter(w=>w.ant).length+COL.length}
