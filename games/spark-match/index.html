@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Spark Match · Vocab Mountain | Spark Learning</title>
 <meta name="description" content="A free IELTS vocabulary memory game: match words with their synonyms and collocations. By Spark Learning, learning made simple by Shadman.">
 <meta property="og:title" content="Spark Match · IELTS Vocabulary Memory Game">
@@ -242,6 +243,20 @@
   /* very short screens (a phone on its side): let the page scroll instead of squashing the cards */
   @media (max-height:520px){body{overflow:auto}.app{height:auto}.app .board{grid-auto-rows:56px}}
   @media (max-width:760px) and (max-height:700px){.more{display:none}}
+  /* touch screens: no 3D turn (Safari on iPhone can leave the turned face blank); cards fade instead, and taps fire at once */
+  button,.card,.mode,.tool{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  @media (hover:none) and (pointer:coarse){
+    .card{transform-style:flat;transition:none}
+    .card.up,.card.peek,.card.done{transform:none}
+    .face{backface-visibility:visible;-webkit-backface-visibility:visible;transition:opacity .2s}
+    .front{transform:none;opacity:0;pointer-events:none}
+    .card.up .front,.card.peek .front,.card.done .front{opacity:1}
+    .card.up .back,.card.peek .back,.card.done .back{opacity:0}
+  }
+  /* full screen where the browser has none (iPhone): the game fills the screen and the extras are hidden */
+  html.pfs,html.pfs body{overflow:hidden;height:100%}
+  html.pfs .app{position:fixed;inset:0;max-width:none;z-index:50;background:var(--bg,#0b0b0f);padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+  html.pfs .phone-note,html.pfs .more,html.pfs .opts,html.pfs .learn,html.pfs .climb:empty{display:none!important}
   .phone-note{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#2a2309;border:1px solid #3d3512;color:#f4e3a1;border-radius:10px;padding:6px 10px;font-size:12.5px}
   .phone-note[hidden]{display:none}.phone-note b{color:var(--spark)}.phone-note button{font-size:18px;line-height:1;color:#f4e3a1;padding:0 4px}
   /* if the cards would get too small to read, the page scrolls instead */
@@ -404,11 +419,23 @@ function tone(f,d=.09,type="sine",v=.06,delay=0){
   if(!store.sound)return;
   try{
     ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==="suspended")ac.resume();
     const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
     o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
     o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);
   }catch(e){}
 }
+// phones: start the sound on the first tap (browsers keep it muted until then) and let it play like media
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+function unlockSound(){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state!=="running")ac.resume();
+    const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0);
+  }catch(e){}
+  if(ac&&ac.state==="running"){document.removeEventListener("pointerdown",unlockSound,true);document.removeEventListener("touchend",unlockSound,true);}
+}
+document.addEventListener("pointerdown",unlockSound,true);document.addEventListener("touchend",unlockSound,true);
 const sfx={
   flip:()=>tone(520,.05,"triangle",.04),
   match:()=>{tone(660,.1);tone(880,.14,"sine",.06,.08)},
@@ -729,17 +756,22 @@ function climb(){
 }
 $("sizeSel").onchange=()=>{PAIRS=+$("sizeSel").value;store.size=PAIRS;save();round=1;newRound();};
 $("peekBtn").onclick=peek;$("shuffleBtn").onclick=doShuffle;
-const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const pfsOn=()=>document.documentElement.classList.contains("pfs");
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||(pfsOn()?document.documentElement:null);
+function pseudoFs(on){document.documentElement.classList.toggle("pfs",on);scrollTo(0,0);fsLabel();}
 function toggleFs(){
-  if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
-  else{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)try{const r=f.call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+  if(pfsOn())return pseudoFs(false);
+  if(fsEl())return (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!f||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))return pseudoFs(true);   // iPhone Safari has no full screen API
+  try{const r=f.call(el);if(r&&r.catch)r.catch(()=>pseudoFs(true))}catch(e){pseudoFs(true)}
 }
 function fsLabel(){const on=!!fsEl();$("fsTxt").textContent=on?"Exit full screen":"Full screen";$("fsIco").setAttribute("d",on?"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5":"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5");setTimeout(fitBoard,80);}
-if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))$("fsBtn").hidden=true;
 $("fsBtn").onclick=toggleFs;
 document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
 
 document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&pfsOn()&&!$("overlay").classList.contains("show")){pseudoFs(false);return;}
   if($("overlay").classList.contains("show")){
     if(e.key==="Escape"&&$("overlay").dataset.closable)hideModal();
     if(e.key==="Enter"&&$("nextBtn")){e.preventDefault();$("nextBtn").click();}
