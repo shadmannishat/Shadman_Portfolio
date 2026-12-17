@@ -250,7 +250,10 @@
   @media (hover:none) and (pointer:coarse){
     .card{transform-style:flat;transition:none}
     .card.up,.card.peek,.card.done{transform:none}
-    .face{backface-visibility:visible;-webkit-backface-visibility:visible;transition:opacity .2s}
+    .face{backface-visibility:visible;-webkit-backface-visibility:visible}
+    /* a flat turn: the card narrows to a line, the side changes, and it opens again */
+    .card.turning{animation:turn2d .32s ease-in-out!important}
+    @keyframes turn2d{0%{transform:scaleX(1)}50%{transform:scaleX(.02)}100%{transform:scaleX(1)}}
     .front{transform:none;opacity:0;pointer-events:none}
     .card.up .front,.card.peek .front,.card.done .front{opacity:1}
     .card.up .back,.card.peek .back,.card.done .back{opacity:0}
@@ -447,6 +450,13 @@ function unlockSound(){
   if(ac&&ac.state==="running"){document.removeEventListener("pointerdown",unlockSound,true);document.removeEventListener("touchend",unlockSound,true);}
 }
 document.addEventListener("pointerdown",unlockSound,true);document.addEventListener("touchend",unlockSound,true);
+// on touch screens, show a flat turn and change the side half way through it
+const FLAT=matchMedia("(hover:none) and (pointer:coarse)").matches&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
+function turn(el,change){
+  if(!FLAT){change();return;}
+  el.classList.remove("turning");void el.offsetWidth;el.classList.add("turning");
+  setTimeout(change,160);setTimeout(()=>el.classList.remove("turning"),340);
+}
 const sfx={
   flip:()=>tone(520,.05,"triangle",.04),
   match:()=>{tone(660,.1);tone(880,.14,"sine",.06,.08)},
@@ -556,7 +566,7 @@ function flip(i){
   const c=cards[i];
   if(lock||c.done||c.up)return;
   if(!running){running=true;last=performance.now();}
-  c.up=true;c.el.classList.add("up");c.el.classList.remove("lit");
+  c.up=true;c.el.classList.remove("lit");turn(c.el,()=>c.el.classList.add("up"));
   c.el.setAttribute("aria-label",c.text);
   sfx.flip();open.push(c);
   if(open.length===2){
@@ -565,7 +575,7 @@ function flip(i){
     if(a.pair===b.pair)setTimeout(()=>matched(a,b),380);
     else{misses++;tricky.add(a.pair);tricky.add(b.pair);store.stats.misses++;
       setTimeout(()=>{a.el.classList.add("wrong");b.el.classList.add("wrong");sfx.miss();},380);
-      setTimeout(()=>{[a,b].forEach(x=>{x.up=false;x.el.classList.remove("up","wrong");x.el.setAttribute("aria-label","Hidden card")});open=[];lock=false;},1150);}
+      setTimeout(()=>{[a,b].forEach(x=>{x.up=false;x.el.setAttribute("aria-label","Hidden card");turn(x.el,()=>x.el.classList.remove("up","wrong"))});open=[];lock=false;},1150);}
     updateHud();
   }
 }
@@ -602,9 +612,9 @@ function usePower(id){
 function peek(){
   if(peeks<1||lock||found===roundPairs.length)return;
   peeks--;lock=true;if(!running){running=true;last=performance.now();}
-  cards.forEach(c=>{if(!c.done&&!c.up)c.el.classList.add("peek")});
+  cards.forEach(c=>{if(!c.done&&!c.up)turn(c.el,()=>c.el.classList.add("peek"))});
   sfx.flip();
-  setTimeout(()=>{cards.forEach(c=>c.el.classList.remove("peek"));lock=false;},1400);
+  setTimeout(()=>{cards.forEach(c=>{if(c.el.classList.contains("peek"))turn(c.el,()=>c.el.classList.remove("peek"))});lock=false;},1400);
   updateHud();
 }
 function doShuffle(){
